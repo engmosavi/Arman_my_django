@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}سیستم مدیریت کاتالوگ{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f0f2f5;
+            font-family: 'Tahoma', sans-serif;
+        }
+        .sidebar {
+            background: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.7);
+            padding: 12px 25px;
+            border-radius: 10px;
+            margin: 3px 10px;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .sidebar .nav-link.active {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+        .sidebar .nav-link i {
+            margin-left: 10px;
+            width: 20px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .card:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .stat-card .icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 15px 0;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 25px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-danger {
+            border-radius: 10px;
+        }
+        .table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .alert {
+            border-radius: 15px;
+            border: none;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        label {
+            font-weight: bold;
+            color: #2d3436;
+        }
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+        }
+        .breadcrumb-item a {
+            color: #667eea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- سایدبار -->
+           <div class="col-md-2 sidebar d-none d-md-block">
+    <div class="text-center text-white mb-4">
+        <i class="fas fa-microchip fa-3x"></i>
+        <h5 class="mt-2">پنل مدیریت</h5>
+    </div>
+    <nav class="nav flex-column">
+        <!-- داشبورد -->
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+           href="{% url 'products:dashboard' %}">
+            <i class="fas fa-chart-pie"></i> داشبورد
+        </a>
+        
+        <!-- دسته‌بندی‌ها -->
+        <a class="nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}" 
+           href="{% url 'products:category_list' %}">
+            <i class="fas fa-tags"></i> دسته‌بندی‌ها
+        </a>
+        
+        <!-- ویژگی‌ها - با لینک مستقیم -->
+            <a class="nav-link {% if 'attribute' in request.resolver_match.url_name %}active{% endif %}" 
+             href="{% url 'products:attribute_list' %}">  <!-- ← اینجا صحیح است -->
+                <i class="fas fa-list"></i> ویژگی‌ها
+            </a>
+        
+        <!-- محصول جدید -->
+        <a class="nav-link {% if request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_edit' %}active{% endif %}" 
+        href="/dashboard/products/create/?category=1">
+            <i class="fas fa-plus-circle"></i> محصول جدید
+        </a>
+        
+        <!-- فروشگاه -->
+        <a class="nav-link {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" 
+           href="{% url 'products:product_list' %}">
+            <i class="fas fa-store"></i> فروشگاه
+        </a>
+        
+        <hr class="border-secondary">
+               {% if request.user.is_superuser %}
+        <a class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}" 
+           href="{% url 'products:user_list' %}">
+            <i class="fas fa-users-cog"></i> مدیریت کاربران
+        </a>
+        {% endif %}
+
+        {% if request.user.is_superuser %}
+        <a class="nav-link {% if 'log' in request.resolver_match.url_name %}active{% endif %}" 
+        href="{% url 'products:activity_log_list' %}">
+            <i class="fas fa-history"></i> گزارش فعالیت‌ها
+        </a>
+        {% endif %}
+        <!-- خروج -->
+        <a class="nav-link text-danger" href="{% url 'products:logout' %}">
+            <i class="fas fa-sign-out-alt"></i> خروج
+        </a>
+        <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
+            {% csrf_token %}
+        </form>
+    </nav>
+</div>
+            
+            <!-- محتوای اصلی -->
+            <div class="col-md-10 content">
+                <!-- نمایش پیام‌ها -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- محتوای صفحه -->
+                {% block content %}
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{% extends 'products/base.html' %}
+
+{% block title %}گزارش فعالیت‌ها{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-history text-primary"></i> گزارش فعالیت‌ها</h2>
+    <a href="{% url 'products:dashboard' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> بازگشت
+    </a>
+</div>
+
+<!-- فیلترها -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label for="action" class="form-label">نوع عملیات</label>
+                <select name="action" id="action" class="form-select">
+                    <option value="">همه</option>
+                    {% for key, value in action_choices %}
+                    <option value="{{ key }}" {% if request.GET.action == key %}selected{% endif %}>
+                        {{ value }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="user" class="form-label">کاربر</label>
+                <input type="text" name="user" id="user" class="form-control" 
+                       placeholder="جستجوی کاربر..." value="{{ request.GET.user|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <label for="date" class="form-label">تاریخ</label>
+                <input type="date" name="date" id="date" class="form-control" 
+                       value="{{ request.GET.date|default:'' }}">
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter"></i> فیلتر
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- لیست لاگ‌ها -->
+<div class="card">
+    <div class="card-body">
+        {% if logs %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>کاربر</th>
+                        <th>نوع عملیات</th>
+                        <th>مدل</th>
+                        <th>نام شیء</th>
+                        <th>جزئیات</th>
+                        <th>IP</th>
+                        <th>زمان</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ log.user.username }}</strong>
+                            <br>
+                            <small class="text-muted">
+                                {% for group in log.user.groups.all %}
+                                <span class="badge bg-info">{{ group.name }}</span>
+                                {% endfor %}
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge {% if log.action == 'CREATE' %}bg-success{% elif log.action == 'EDIT' %}bg-warning{% elif log.action == 'DELETE' %}bg-danger{% elif log.action == 'LOGIN' %}bg-primary{% elif log.action == 'LOGOUT' %}bg-secondary{% else %}bg-info{% endif %}">
+                                {{ log.get_action_display }}
+                            </span>
+                        </td>
+                        <td>{{ log.model_name|default:"-" }}</td>
+                        <td>{{ log.object_name|default:"-" }}</td>
+                        <td>{{ log.details|truncatechars:50 }}</td>
+                        <td>{{ log.ip_address|default:"-" }}</td>
+                        <td>{{ log.timestamp|date:"Y/m/d H:i:s" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-history fa-4x text-muted mb-3"></i>
+            <h5>هیچ فعالیتی ثبت نشده است</h5>
+            <p class="text-muted">هنوز هیچ فعالیتی توسط کاربران انجام نشده است.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

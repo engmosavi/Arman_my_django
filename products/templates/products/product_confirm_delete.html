@@ -1,0 +1,31 @@
+{% extends 'products/base.html' %}
+
+{% block title %}حذف محصول{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> تایید حذف</h5>
+            </div>
+            <div class="card-body">
+                <p>آیا از حذف محصول <strong>"{{ product.name }}"</strong> مطمئن هستید؟</p>
+                <p class="text-muted small">برند: {{ product.brand }} | دسته‌بندی: {{ product.category.name }}</p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> بله، حذف کن
+                        </button>
+                        <a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

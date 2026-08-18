@@ -1,0 +1,165 @@
+{% extends 'products/base.html' %}
+
+{% load product_filters %}
+
+{% block title %}{{ product.name }} - جزئیات{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-box text-primary"></i> جزئیات محصول</h2>
+    <div>
+        <!-- ===== دکمه ویرایش: فقط کاربران مجاز ===== -->
+        {% if can_edit_price or not is_operator %}
+            <a href="{% url 'products:product_edit' product.id %}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> ویرایش
+            </a>
+        {% endif %}
+        
+        <!-- ===== دکمه حذف: فقط مدیر و سوپر یوزر ===== -->
+        {% if can_delete %}
+            <a href="{% url 'products:product_delete' product.id %}" class="btn btn-danger">
+                <i class="fas fa-trash"></i> حذف
+            </a>
+        {% endif %}
+        
+        <a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> بازگشت
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            <!-- ستون تصویر و دیتاشیت -->
+            <div class="col-md-5">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="img-fluid rounded-4" alt="{{ product.name }}">
+                {% else %}
+                    <div class="bg-light rounded-4 d-flex align-items-center justify-content-center" style="height: 300px;">
+                        <i class="fas fa-microchip fa-6x text-secondary"></i>
+                    </div>
+                {% endif %}
+                
+                <!-- دیتاشیت -->
+                <div class="mt-4">
+                    {% if product.datasheet %}
+                        <div class="datasheet-preview">
+                            <i class="fas fa-file-pdf fa-4x text-danger"></i>
+                            <h5 class="mt-2">دیتاشیت کامل</h5>
+                            <a href="{{ product.datasheet.url }}" download class="btn-download mt-2">
+                                <i class="fas fa-download"></i> دانلود دیتاشیت (PDF)
+                            </a>
+                            <br>
+                            <a href="{{ product.datasheet.url }}" target="_blank" class="btn btn-outline-primary mt-2">
+                                <i class="fas fa-eye"></i> مشاهده آنلاین
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="datasheet-preview">
+                            <i class="fas fa-file-pdf fa-4x text-muted"></i>
+                            <p class="text-muted mt-2">دیتاشیت برای این محصول آپلود نشده است</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- ستون اطلاعات -->
+            <div class="col-md-7">
+                <span class="badge bg-primary mb-2">{{ product.category.name }}</span>
+                <h1 class="display-6 fw-bold">{{ product.name }}</h1>
+                <h5 class="text-muted">{{ product.brand }} - {{ product.model }}</h5>
+                
+                <hr>
+                
+                <!-- مشخصات فنی پویا -->
+                <h5 class="mt-3"><i class="fas fa-microchip text-primary"></i> مشخصات فنی</h5>
+                <div class="mt-3">
+                    {% for attr_name, attr_value in product.attributes.items %}
+                        {% if attr_value %}
+                        <div class="spec-item">
+                            <span class="label">{{ attr_name }}</span>
+                            <span class="value">{{ attr_value }}</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if not product.attributes %}
+                        <div class="text-muted text-center p-3">
+                            <i class="fas fa-info-circle"></i> هیچ ویژگی خاصی برای این محصول ثبت نشده است.
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- توضیحات -->
+                {% if product.description %}
+                <div class="mt-4">
+                    <h5><i class="fas fa-info-circle text-primary"></i> توضیحات</h5>
+                    <p class="text-muted">{{ product.description|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                <!-- قیمت -->
+                <div class="mt-4 p-3 bg-success bg-opacity-10 rounded-4">
+                    <h5><i class="fas fa-tag text-success"></i> قیمت</h5>
+                    <h4 class="text-success">
+                        {% if product.price %}
+                            {{ product.price }}
+                        {% else %}
+                            <span class="text-muted">برای استعلام قیمت تماس بگیرید</span>
+                        {% endif %}
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .spec-item {
+        padding: 12px 20px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        direction: ltr;
+        text-align: left;
+    }
+    .spec-item .label {
+        font-weight: bold;
+        color: #6c757d;
+    }
+    .spec-item .value {
+        font-weight: 500;
+        color: #2d3436;
+    }
+    .datasheet-preview {
+        border: 2px dashed #dee2e6;
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        transition: all 0.3s;
+    }
+    .datasheet-preview:hover {
+        border-color: #667eea;
+        background: #f8f9fa;
+    }
+    .btn-download {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 15px 40px;
+        border-radius: 50px;
+        border: none;
+        font-weight: bold;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-download:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        color: white;
+    }
+</style>
+{% endblock %}

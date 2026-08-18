@@ -1,0 +1,365 @@
+WARNING 2026-08-18 15:31:45,860 log 8432 2704 Not Found: /favicon.ico
+WARNING 2026-08-18 15:31:45,862 log 8432 2704 "GET /favicon.ico HTTP/1.1" 404 8818
+WARNING 2026-08-18 20:55:36,290 log 21824 18972 Not Found: /favicon.ico
+WARNING 2026-08-18 20:55:36,291 log 21824 18972 "GET /favicon.ico HTTP/1.1" 404 8818
+ERROR 2026-08-18 22:18:36,861 log 22352 10072 Internal Server Error: /dashboard/products/create/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: NOT NULL constraint failed: products_product.brand
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 621, in product_create
+    product = Product.objects.create(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\query.py", line 713, in create
+    obj.save(force_insert=True, using=self.db)
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 904, in save
+    self.save_base(
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 996, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1201, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1253, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\query.py", line 2118, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1935, in execute_sql
+    cursor.execute(sql, params)
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.IntegrityError: NOT NULL constraint failed: products_product.brand
+ERROR 2026-08-18 22:18:36,864 log 22352 10072 "POST /dashboard/products/create/?category=1 HTTP/1.1" 500 180241
+ERROR 2026-08-18 22:18:53,200 log 22352 10072 Internal Server Error: /dashboard/products/create/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: NOT NULL constraint failed: products_product.brand
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 621, in product_create
+    product = Product.objects.create(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\query.py", line 713, in create
+    obj.save(force_insert=True, using=self.db)
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 904, in save
+    self.save_base(
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 996, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1201, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1253, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\query.py", line 2118, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1935, in execute_sql
+    cursor.execute(sql, params)
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.IntegrityError: NOT NULL constraint failed: products_product.brand
+ERROR 2026-08-18 22:18:53,200 log 22352 10072 "POST /dashboard/products/create/?category=1 HTTP/1.1" 500 180270
+ERROR 2026-08-18 22:18:59,378 log 22352 8440 Internal Server Error: /dashboard/products/create/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: NOT NULL constraint failed: products_product.brand
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 621, in product_create
+    product = Product.objects.create(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\query.py", line 713, in create
+    obj.save(force_insert=True, using=self.db)
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 904, in save
+    self.save_base(
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 996, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1201, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1253, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\query.py", line 2118, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1935, in execute_sql
+    cursor.execute(sql, params)
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.IntegrityError: NOT NULL constraint failed: products_product.brand
+ERROR 2026-08-18 22:18:59,384 log 22352 8440 "POST /dashboard/products/create/?category=1 HTTP/1.1" 500 180270
+ERROR 2026-08-18 22:21:27,367 log 3828 14640 Internal Server Error: /dashboard/products/create/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.IntegrityError: NOT NULL constraint failed: products_product.brand
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 654, in product_create
+    product = Product.objects.create(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\query.py", line 713, in create
+    obj.save(force_insert=True, using=self.db)
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 904, in save
+    self.save_base(
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 996, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1201, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1253, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\query.py", line 2118, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1935, in execute_sql
+    cursor.execute(sql, params)
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.IntegrityError: NOT NULL constraint failed: products_product.brand
+ERROR 2026-08-18 22:21:27,382 log 3828 14640 "POST /dashboard/products/create/?category=1 HTTP/1.1" 500 180270
+WARNING 2026-08-18 22:24:05,705 log 25164 8364 Not Found: /favicon.ico
+WARNING 2026-08-18 22:24:05,707 log 25164 8364 "GET /favicon.ico HTTP/1.1" 404 9117
+ERROR 2026-08-18 23:02:02,353 log 15424 25744 Internal Server Error: /
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 302, in product_list
+    with connection.cursor() as cursor:
+         ^^^^^^^^^^
+NameError: name 'connection' is not defined
+ERROR 2026-08-18 23:02:02,369 log 15424 25744 "GET /?q=LNA HTTP/1.1" 500 79167
+ERROR 2026-08-18 23:02:56,985 log 21992 9632 Internal Server Error: /
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: products_product_attribute_values
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 56, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 199, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 307, in product_list
+    cursor.execute("""
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: no such table: products_product_attribute_values
+ERROR 2026-08-18 23:02:56,985 log 21992 9632 "GET /?q=LNA HTTP/1.1" 500 125850

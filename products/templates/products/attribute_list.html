@@ -1,0 +1,59 @@
+{% extends 'products/base.html' %}
+
+{% block title %}مدیریت ویژگی‌ها{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-list text-primary"></i> ویژگی‌ها</h2>
+    <a href="{% url 'products:attribute_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> ویژگی جدید
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if attributes %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>نام ویژگی</th>
+                    <th>دسته‌بندی</th>
+                    <th>نوع</th>
+                    <th>اجباری</th>
+                    <th>عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for attr in attributes %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ attr.name }}</strong></td>
+                    <td><span class="badge bg-primary">{{ attr.category.name }}</span></td>
+                    <td>{{ attr.get_attribute_type_display }}</td>
+                    <td>{% if attr.is_required %}<i class="fas fa-check-circle text-success"></i>{% else %}<i class="fas fa-times-circle text-danger"></i>{% endif %}</td>
+                    <td>
+                        <a href="{% url 'products:attribute_edit' attr.id %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'products:attribute_delete' attr.id %}" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-list fa-4x text-muted mb-3"></i>
+            <h5>هیچ ویژگی وجود ندارد!</h5>
+            <p class="text-muted">ابتدا یک دسته‌بندی بسازید، سپس برای آن ویژگی تعریف کنید.</p>
+            <a href="{% url 'products:category_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> ایجاد دسته‌بندی
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends 'products/base.html' %}
+{% load product_filters %}
+
+{% block title %}{% if product %}ویرایش{% else %}ایجاد{% endif %} محصول جدید{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-box text-primary"></i> {% if product %}ویرایش{% else %}ایجاد{% endif %} محصول</h2>
+    <a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> بازگشت
+    </a>
+</div>
+
+
+
+<div class="card">
+    <div class="card-body">
+        <!-- ============================================================ -->
+        <!-- فرم انتخاب دسته‌بندی (GET) - این فرم باعث رفرش می‌شود -->
+        <!-- ============================================================ -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="category" class="form-label">دسته‌بندی *</label>
+                <form method="GET" action="{% url 'products:product_create' %}" class="d-flex gap-2">
+                    <select name="category" id="category" class="form-select" required>
+                        <option value="">انتخاب کنید...</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" 
+                            {% if selected_category_id|stringformat:"s" == cat.id|stringformat:"s" %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
+                        <i class="fas fa-arrow-left"></i> رفتن
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label for="name" class="form-label">نام محصول *</label>
+                <input type="text" name="name" id="name" class="form-control" 
+                       value="{{ product.name|default:'' }}" required>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- فرم اصلی برای ذخیره محصول -->
+        <!-- ============================================================ -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="brand" class="form-label">برند/سازنده *</label>
+                    <input type="text" name="brand" id="brand" class="form-control" 
+                           value="{{ product.brand|default:'' }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="model" class="form-label">مدل دقیق</label>
+                    <input type="text" name="model" id="model" class="form-control" 
+                           value="{{ product.model|default:'' }}">
+                </div>
+            </div>
+
+            <!-- ===== ویژگی‌های پویا ===== -->
+            <div id="attributes-container">
+                {% if attributes %}
+                <div class="mb-3">
+                    <h5 class="border-bottom pb-2"><i class="fas fa-microchip text-primary"></i> ⚡ مشخصات فنی دسته انتخاب‌شده</h5>
+                    <div class="row">
+                        {% for attr in attributes %}
+                        <div class="col-md-6 mb-3">
+                            <label for="attr_{{ attr.id }}" class="form-label">
+                                {{ attr.name }}
+                                {% if attr.unit %}({{ attr.unit }}){% endif %}
+                                {% if attr.is_required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+                            
+                            {% if attr.attribute_type == 'text' %}
+                                <input type="text" name="attr_{{ attr.id }}" id="attr_{{ attr.id }}" 
+                                    class="form-control" 
+                                    value="{% if product and product.attributes %}{{ product.attributes|get_item:attr.name|default:'' }}{% endif %}"
+                                    placeholder="مقدار را وارد کنید{% if attr.unit %} — واحد: {{ attr.unit }}{% endif %}"
+                                    {% if attr.is_required %}required{% endif %}>
+                            
+                            {% elif attr.attribute_type == 'number' %}
+                                <input type="number" name="attr_{{ attr.id }}" id="attr_{{ attr.id }}" 
+                                    class="form-control" step="any"
+                                    value="{% if product and product.attributes %}{{ product.attributes|get_item:attr.name|default:'' }}{% endif %}"
+                                    placeholder="مقدار عددی را وارد کنید{% if attr.unit %} — واحد: {{ attr.unit }}{% endif %}"
+                                    {% if attr.is_required %}required{% endif %}>
+                            
+                            {% elif attr.attribute_type == 'boolean' %}
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" name="attr_{{ attr.id }}" id="attr_{{ attr.id }}" 
+                                        class="form-check-input"
+                                        {% if product and product.attributes and product.attributes|get_item:attr.name == 'بله' %}checked{% endif %}>
+                                    <label class="form-check-label" for="attr_{{ attr.id }}">
+                                        فعال
+                                    </label>
+                                </div>
+                            
+                            {% elif attr.attribute_type == 'select' %}
+                                <select name="attr_{{ attr.id }}" id="attr_{{ attr.id }}" 
+                                        class="form-select" {% if attr.is_required %}required{% endif %}>
+                                    <option value="">انتخاب کنید...</option>
+                                    {% for option in attr.options|split:',' %}
+                                    <option value="{{ option|trim }}" 
+                                        {% if product and product.attributes and product.attributes|get_item:attr.name == option|trim %}selected{% endif %}>
+                                        {{ option|trim }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            
+                            {% elif attr.attribute_type == 'date' %}
+                                <input type="date" name="attr_{{ attr.id }}" id="attr_{{ attr.id }}" 
+                                    class="form-control"
+                                    value="{% if product and product.attributes %}{{ product.attributes|get_item:attr.name|default:'' }}{% endif %}"
+                                    {% if attr.is_required %}required{% endif %}>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% elif selected_category_id %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    برای این دسته‌بندی هیچ ویژگی تعریف نشده است. 
+                    <a href="{% url 'products:attribute_create' %}" class="alert-link">ویژگی جدید بسازید</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- فایل‌ها -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="image" class="form-label">تصویر محصول</label>
+                    <input type="file" name="image" id="image" class="form-control" accept="image/*">
+                    {% if product and product.image %}
+                        <div class="mt-2">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-height: 100px;">
+                            <br>
+                            <small class="text-muted">فایل فعلی: {{ product.image.name }}</small>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="datasheet" class="form-label">فایل دیتاشیت (PDF)</label>
+                    <input type="file" name="datasheet" id="datasheet" class="form-control" accept=".pdf">
+                    {% if product and product.datasheet %}
+                        <div class="mt-2">
+                            <i class="fas fa-file-pdf text-danger"></i>
+                            <a href="{{ product.datasheet.url }}" target="_blank">مشاهده فایل فعلی</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ===== قیمت: فقط کاربران مجاز ===== -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {% if can_edit_price %}
+                        <label for="price" class="form-label">قیمت</label>
+                        <input type="text" name="price" id="price" class="form-control" 
+                               value="{{ product.price|default:'' }}" placeholder="مثال: ۲,۵۰۰,۰۰۰ تومان">
+                    {% else %}
+                        <label class="form-label">قیمت</label>
+                        <input type="text" class="form-control" value="تنها کاربران مجاز" disabled>
+                        <small class="text-muted">شما دسترسی به ویرایش قیمت ندارید</small>
+                    {% endif %}
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label for="description" class="form-label">توضیحات تکمیلی</label>
+                    <textarea name="description" id="description" class="form-control" rows="4">{{ product.description|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> {% if product %}ذخیره تغییرات{% else %}ایجاد محصول{% endif %}
+                </button>
+                <a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> انصراف
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

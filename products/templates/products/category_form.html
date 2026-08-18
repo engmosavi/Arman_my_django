@@ -1,0 +1,41 @@
+{% extends 'products/base.html' %}
+
+{% block title %}{% if category %}ویرایش{% else %}ایجاد{% endif %} دسته‌بندی{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-tag text-primary"></i>
+                    {% if category %}ویرایش{% else %}ایجاد{% endif %} دسته‌بندی
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="name" class="form-label">نام دسته‌بندی *</label>
+                        <input type="text" name="name" id="name" class="form-control" 
+                               value="{{ category.name|default:'' }}" required>
+                        <div class="form-text">مثال: LNA، آنتن، کانکتور</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">توضیحات</label>
+                        <textarea name="description" id="description" class="form-control" rows="3">{{ category.description|default:'' }}</textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> ذخیره
+                        </button>
+                        <a href="{% url 'products:category_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends 'products/base.html' %}
+
+{% load product_filters %}
+
+{% block title %}کاتالوگ محصولات{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-box text-primary"></i> کاتالوگ محصولات</h2>
+    <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> محصول جدید
+    </a>
+</div>
+
+<!-- باکس جستجو -->
+<!-- باکس جستجو -->
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <div class="search-box d-flex bg-white rounded-4 p-2 shadow-sm">
+            <i class="fas fa-search fa-2x text-muted me-3 d-flex align-items-center"></i>
+            <form method="GET" class="w-100 d-flex">
+                <input type="text" name="q" placeholder="جستجو بر اساس نام، برند، مدل..." 
+                       value="{{ query }}" class="form-control border-0">
+                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                    <i class="fas fa-search"></i> جستجو
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- فیلترهای دسته‌بندی -->
+<div class="text-center mb-4">
+    <a href="?{% if query %}q={{ query }}{% endif %}" 
+       class="btn btn-light filter-btn {% if not category_id %}active{% endif %}">
+        <i class="fas fa-th-list"></i> همه
+    </a>
+    {% for cat in categories %}
+    <a href="?category={{ cat.id }}{% if query %}&q={{ query }}{% endif %}" 
+       class="btn btn-light filter-btn {% if category_id == cat.id|stringformat:'s' %}active{% endif %}">
+        {{ cat.name }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- لیست محصولات -->
+<div class="row">
+    {% if products %}
+        {% for product in products %}
+        <div class="col-md-4 col-lg-3 mb-4">
+            <div class="product-card">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="product-image" alt="{{ product.name }}">
+                {% else %}
+                    <div class="product-image bg-light d-flex align-items-center justify-content-center">
+                        <i class="fas fa-microchip fa-5x text-secondary"></i>
+                    </div>
+                {% endif %}
+                
+                <span class="badge bg-primary mt-2">{{ product.category.name }}</span>
+                <h5 class="mt-2 fw-bold">{{ product.name }}</h5>
+                <p class="text-muted small">{{ product.brand }} - {{ product.model }}</p>
+                
+                <!-- نمایش دو ویژگی اول -->
+                <div class="mt-2">
+                    {% for attr_name, attr_value in product.attributes.items|slice:":2" %}
+                        <span class="spec-tag">{{ attr_name }}: {{ attr_value }}</span>
+                    {% endfor %}
+                </div>
+                
+                <div class="mt-3 d-flex justify-content-between align-items-center">
+                    {% if product.price %}
+                        <span class="fw-bold text-success">{{ product.price }}</span>
+                    {% else %}
+                        <span class="text-muted small">تماس بگیرید</span>
+                    {% endif %}
+                    
+                    <div>
+                        <a href="{% url 'products:product_detail' product.id %}" 
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% if product.datasheet %}
+                        <a href="{{ product.datasheet.url }}" target="_blank" 
+                           class="datasheet-btn">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-search fa-4x text-muted mb-3"></i>
+            <h5>محصولی یافت نشد!</h5>
+            <p class="text-muted">لطفاً عبارت دیگری را جستجو کنید.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .search-box {
+        border-radius: 50px;
+        padding: 5px 20px;
+        box-shadow: 0 5px 30px rgba(0,0,0,0.1);
+    }
+    .search-box input {
+        border: none;
+        padding: 10px;
+        width: 100%;
+        outline: none;
+    }
+    .product-card {
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .product-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 15px;
+    }
+    .datasheet-btn {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-size: 12px;
+        transition: all 0.3s;
+    }
+    .datasheet-btn:hover {
+        transform: scale(1.05);
+        color: white;
+    }
+    .filter-btn {
+        border-radius: 50px;
+        padding: 8px 20px;
+        margin: 5px;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
+    .filter-btn:hover {
+        transform: scale(1.05);
+    }
+    .filter-btn.active {
+        background: white !important;
+        color: #667eea !important;
+        font-weight: bold;
+    }
+    .spec-tag {
+        background: #f0f0f0;
+        border-radius: 20px;
+        padding: 2px 12px;
+        font-size: 11px;
+        margin: 2px;
+        display: inline-block;
+    }
+</style>
+{% endblock %}

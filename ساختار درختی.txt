@@ -1,0 +1,31 @@
+my_catalog/                          ← ریشه پروژه (پوشه اصلی)
+│
+├── venv/                            ← محیط مجازی (توسط پایتون ساخته شده)
+│
+├── catalog_project/                 ← پوشه پروژه جنگو (تنظیمات اصلی)
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+│
+├── products/                        ← اپلیکیشن products (توسط شما ساخته شد)
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── models.py
+│   ├── views.py
+│   ├── urls.py
+│   └── templates/
+│       └── products/
+│           ├── product_list.html
+│           └── product_detail.html
+│
+├── static/                          ← فایل‌های استاتیک (CSS, JS, تصاویر قالب)
+│
+├── media/                           ← فایل‌های آپلودی کاربران
+│   └── products/                    ← پوشه مخصوص محصولات
+│       ├── images/                  ← تصاویر محصولات اینجا ذخیره می‌شوند
+│       └── datasheets/              ← فایل‌های PDF دیتاشیت اینجا ذخیره می‌شوند
+│
+├── db.sqlite3                       ← فایل دیتابیس (بعد از migrate ساخته می‌شود)
+├── manage.py                        ← ابزار مدیریت جنگو
+└── requirements.txt                 ← لیست پکیج‌ها (اختیاری)
