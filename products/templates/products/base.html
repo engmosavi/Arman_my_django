@@ -164,6 +164,22 @@
         </a>
         {% endif %}
 
+        <!-- در سایدبار -->
+        <a class="nav-link {% if 'notification' in request.resolver_match.url_name %}active{% endif %}" 
+        href="{% url 'products:notifications_list' %}">
+            <i class="fas fa-bell"></i> اعلان‌ها
+            {% if unread_count > 0 %}
+            <span class="badge bg-danger rounded-pill ms-1" id="unread-badge">{{ unread_count }}</span>
+            {% endif %}
+        </a>
+
+
+        <!-- وظایف -->
+        <a class="nav-link {% if 'task' in request.resolver_match.url_name %}active{% endif %}" 
+        href="{% url 'products:task_list' %}">
+            <i class="fas fa-tasks"></i> وظایف
+        </a>
+
         {% if request.user.is_superuser %}
         <a class="nav-link {% if 'log' in request.resolver_match.url_name %}active{% endif %}" 
         href="{% url 'products:activity_log_list' %}">

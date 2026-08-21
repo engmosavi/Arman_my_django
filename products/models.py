@@ -139,3 +139,127 @@ class Product(models.Model):
         verbose_name = "محصول"
         verbose_name_plural = "محصولات"
         ordering = ['-created_at']
+
+#
+
+class Task(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'در انتظار'),
+        ('in_progress', 'در حال انجام'),
+        ('done', 'انجام شده'),
+        ('rejected', 'رد شده'),
+    ]
+    
+    title = models.CharField(max_length=200, verbose_name="عنوان وظیفه")
+    description = models.TextField(verbose_name="توضیحات")
+    assigned_to = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='assigned_tasks',
+        verbose_name="کارشناس مسئول"
+    )
+    assigned_by = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='created_tasks',
+        verbose_name="مدیر ایجاد کننده"
+    )
+    file = models.FileField(
+        upload_to='tasks/files/',
+        blank=True, 
+        null=True,
+        verbose_name="فایل ضمیمه"
+    )
+    deadline = models.DateTimeField(verbose_name="مهلت انجام")
+    status = models.CharField(
+        max_length=20, 
+        choices=STATUS_CHOICES, 
+        default='pending',
+        verbose_name="وضعیت"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = "وظیفه"
+        verbose_name_plural = "وظایف"
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.title} - {self.assigned_to.username}"
+
+
+class TaskFeedback(models.Model):
+    task = models.ForeignKey(
+        Task, 
+        on_delete=models.CASCADE, 
+        related_name='feedbacks',
+        verbose_name="وظیفه"
+    )
+    user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE,
+        verbose_name="ارسال‌کننده"
+    )
+    description = models.TextField(verbose_name="توضیحات فیدبک")
+    file = models.FileField(
+        upload_to='tasks/feedbacks/',
+        blank=True, 
+        null=True,
+        verbose_name="فایل ضمیمه"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = "فیدبک"
+        verbose_name_plural = "فیدبک‌ها"
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"فیدبک {self.task.title} - {self.user.username}"
+
+
+
+
+class Notification(models.Model):
+    NOTIFICATION_TYPES = [
+        ('task_new', 'وظیفه جدید'),
+        ('task_feedback', 'فیدبک جدید'),
+        ('task_status', 'تغییر وضعیت وظیفه'),
+        ('task_reminder', 'یادآوری وظیفه'),
+    ]
+    
+    user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='notifications',
+        verbose_name="کاربر گیرنده"
+    )
+    sender = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='sent_notifications',
+        verbose_name="ارسال‌کننده"
+    )
+    notification_type = models.CharField(
+        max_length=20, 
+        choices=NOTIFICATION_TYPES,
+        verbose_name="نوع اعلان"
+    )
+    title = models.CharField(max_length=200, verbose_name="عنوان")
+    message = models.TextField(verbose_name="متن اعلان")
+    link = models.CharField(max_length=500, blank=True, null=True, verbose_name="لینک")
+    is_read = models.BooleanField(default=False, verbose_name="خوانده شده")
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = "اعلان"
+        verbose_name_plural = "اعلان‌ها"
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.title} - {self.user.username}"
+    
+    def mark_as_read(self):
+        self.is_read = True
+        self.save()

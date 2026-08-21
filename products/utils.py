@@ -1,4 +1,6 @@
 from .models import ActivityLog
+from .models import Notification
+
 
 def log_activity(user, action, model_name=None, object_name=None, object_id=None, details=None, request=None):
     """ثبت فعالیت در لاگ"""
@@ -19,3 +21,24 @@ def log_activity(user, action, model_name=None, object_name=None, object_id=None
         details=details,
         ip_address=ip_address
     )
+
+
+
+def create_notification(user, sender, notification_type, title, message, link=None):
+    """ایجاد اعلان جدید"""
+    Notification.objects.create(
+        user=user,
+        sender=sender,
+        notification_type=notification_type,
+        title=title,
+        message=message,
+        link=link
+    )
+
+def get_unread_notifications_count(user):
+    """تعداد اعلان‌های نخوانده"""
+    return Notification.objects.filter(user=user, is_read=False).count()
+
+def get_notifications(user, limit=10):
+    """دریافت اعلان‌های کاربر"""
+    return Notification.objects.filter(user=user)[:limit]

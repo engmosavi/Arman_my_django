@@ -41,4 +41,16 @@ urlpatterns = [
 
     path('logout/', views.custom_logout, name='logout'),
 
+        # مدیریت وظایف
+    path('tasks/', views.task_list, name='task_list'),
+    path('tasks/create/', views.task_create, name='task_create'),
+    path('tasks/<int:task_id>/', views.task_detail, name='task_detail'),
+    path('tasks/<int:task_id>/update-status/', views.task_update_status, name='task_update_status'),
+
+    # اعلان‌ها
+    path('notifications/', views.notifications_list, name='notifications_list'),
+    path('notifications/<int:notification_id>/read/', views.notification_mark_read, name='notification_mark_read'),
+    path('notifications/read-all/', views.notification_mark_all_read, name='notification_mark_all_read'),
+    path('notifications/unread-count/', views.get_unread_notifications_count_ajax, name='unread_notifications_count'),
+
 ]

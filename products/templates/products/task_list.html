@@ -1,0 +1,59 @@
+{% extends 'products/base.html' %}
+
+{% block title %}مدیریت وظایف{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-tasks text-primary"></i> وظایف</h2>
+    {% if is_manager %}
+    <a href="{% url 'products:task_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> وظیفه جدید
+    </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    {% if tasks %}
+        {% for task in tasks %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">{{ task.title }}</span>
+                    <span class="badge {% if task.status == 'done' %}bg-success{% elif task.status == 'in_progress' %}bg-warning{% elif task.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
+                        {{ task.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ task.description|truncatechars:100 }}</p>
+                    <div class="small text-muted">
+                        <p><i class="fas fa-user"></i> کارشناس: {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</p>
+                        <p><i class="fas fa-calendar"></i> مهلت: {{ task.deadline|date:"Y/m/d H:i" }}</p>
+                        {% if task.file %}
+                        <p><i class="fas fa-paperclip"></i> <a href="{{ task.file.url }}" target="_blank">فایل ضمیمه</a></p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'products:task_detail' task.id %}" class="btn btn-primary w-100">
+                        <i class="fas fa-eye"></i> مشاهده جزئیات
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-tasks fa-4x text-muted mb-3"></i>
+            <h5>هیچ وظیفه‌ای وجود ندارد!</h5>
+            {% if is_manager %}
+            <p class="text-muted">اولین وظیفه را برای کارشناسان خود ایجاد کنید.</p>
+            <a href="{% url 'products:task_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> ایجاد وظیفه
+            </a>
+            {% else %}
+            <p class="text-muted">هیچ وظیفه‌ای برای شما تعریف نشده است.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

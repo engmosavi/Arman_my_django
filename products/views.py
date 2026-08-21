@@ -6,6 +6,10 @@ from django.db.models import Q
 from .models import Product, Category, Attribute
 from .utils import log_activity
 from django.db import connection
+from .models import Task, TaskFeedback
+from django.utils import timezone
+from .models import Notification
+
 
 
 from django.contrib.auth import logout
@@ -782,3 +786,192 @@ def activity_log_list(request):
         'action_choices': ActivityLog.ACTION_TYPES,
     }
     return render(request, 'products/activity_log_list.html', context)
+
+# ============================================================
+# مدیریت وظایف (فقط مدیر و سوپر یوزر)
+# ============================================================
+
+@login_required(login_url='/accounts/login/')
+def task_list(request):
+    """لیست وظایف"""
+    user = request.user
+    
+    if user.is_superuser or user_in_group(user, 'مدیر'):
+        # مدیر: همه وظایف را می‌بیند
+        tasks = Task.objects.all().select_related('assigned_to', 'assigned_by')
+    else:
+        # کارشناس: فقط وظایف خودش را می‌بیند
+        tasks = Task.objects.filter(assigned_to=user).select_related('assigned_by')
+    
+    context = {
+        'tasks': tasks,
+        'is_manager': user.is_superuser or user_in_group(user, 'مدیر'),
+    }
+    return render(request, 'products/task_list.html', context)
+
+@login_required(login_url='/accounts/login/')
+def task_create(request):
+    if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
+        messages.error(request, 'شما دسترسی کافی برای این کار ندارید!')
+        return redirect('products:dashboard')
+    
+    experts = User.objects.filter(groups__name='کارشناس قیمت')
+    
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        description = request.POST.get('description')
+        assigned_to_id = request.POST.get('assigned_to')
+        deadline = request.POST.get('deadline')
+        file = request.FILES.get('file')
+        
+        if not all([title, description, assigned_to_id, deadline]):
+            messages.error(request, 'لطفاً همه فیلدهای اجباری را پر کنید!')
+        else:
+            assigned_to = get_object_or_404(User, id=assigned_to_id)
+            
+            task = Task.objects.create(
+                title=title,
+                description=description,
+                assigned_to=assigned_to,
+                assigned_by=request.user,
+                deadline=deadline,
+                file=file
+            )
+            
+            # ===== ایجاد اعلان برای کارشناس =====
+            create_notification(
+                user=assigned_to,
+                sender=request.user,
+                notification_type='task_new',
+                title=f'وظیفه جدید: {title}',
+                message=f'مدیر {request.user.get_full_name()} یک وظیفه جدید برای شما ایجاد کرد. مهلت انجام: {deadline}',
+                link=f'/tasks/{task.id}/'
+            )
+            
+            log_activity(
+                user=request.user,
+                action='CREATE',
+                model_name='Task',
+                object_name=task.title,
+                object_id=task.id,
+                details=f'وظیفه "{task.title}" برای {assigned_to.username} ایجاد شد',
+                request=request
+            )
+            
+            messages.success(request, f'وظیفه "{title}" با موفقیت ایجاد شد و به {assigned_to.username} اعلان ارسال شد!')
+            return redirect('products:task_list')
+    
+    context = {
+        'experts': experts,
+    }
+    return render(request, 'products/task_form.html', context)
+
+
+
+
+@login_required(login_url='/accounts/login/')
+def task_detail(request, task_id):
+    task = get_object_or_404(Task, id=task_id)
+    user = request.user
+    
+    if not (user.is_superuser or user_in_group(user, 'مدیر') or task.assigned_to == user):
+        messages.error(request, 'شما دسترسی به این وظیفه را ندارید!')
+        return redirect('products:task_list')
+    
+    feedbacks = task.feedbacks.all().select_related('user')
+    
+    if request.method == 'POST':
+        description = request.POST.get('feedback_description')
+        file = request.FILES.get('feedback_file')
+        
+        if description:
+            feedback = TaskFeedback.objects.create(
+                task=task,
+                user=user,
+                description=description,
+                file=file
+            )
+            
+            status = request.POST.get('status')
+            if status in ['in_progress', 'done']:
+                task.status = status
+                task.save()
+            
+            # ===== ایجاد اعلان برای مدیر =====
+            if user == task.assigned_to:  # اگر کارشناس فیدبک داده
+                create_notification(
+                    user=task.assigned_by,
+                    sender=user,
+                    notification_type='task_feedback',
+                    title=f'فیدبک جدید برای "{task.title}"',
+                    message=f'کارشناس {user.get_full_name()} برای وظیفه "{task.title}" فیدبک ارسال کرد.',
+                    link=f'/tasks/{task.id}/'
+                )
+            
+            messages.success(request, 'فیدبک شما با موفقیت ارسال شد!')
+            return redirect('products:task_detail', task_id=task.id)
+    
+    context = {
+        'task': task,
+        'feedbacks': feedbacks,
+        'is_manager': user.is_superuser or user_in_group(user, 'مدیر'),
+        'is_expert': user == task.assigned_to,
+    }
+    return render(request, 'products/task_detail.html', context)
+
+
+@login_required(login_url='/accounts/login/')
+def notifications_list(request):
+    """نمایش لیست اعلان‌ها"""
+    notifications = Notification.objects.filter(user=request.user)
+    unread_count = notifications.filter(is_read=False).count()
+    
+    context = {
+        'notifications': notifications,
+        'unread_count': unread_count,
+    }
+    return render(request, 'products/notifications.html', context)
+
+@login_required(login_url='/accounts/login/')
+def notification_mark_read(request, notification_id):
+    """علامت‌گذاری اعلان به عنوان خوانده شده"""
+    notification = get_object_or_404(Notification, id=notification_id, user=request.user)
+    notification.mark_as_read()
+    
+    if notification.link:
+        return redirect(notification.link)
+    return redirect('products:notifications_list')
+
+@login_required(login_url='/accounts/login/')
+def notification_mark_all_read(request):
+    """علامت‌گذاری همه اعلان‌ها به عنوان خوانده شده"""
+    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+    messages.success(request, 'همه اعلان‌ها به عنوان خوانده شده علامت‌گذاری شدند!')
+    return redirect('products:notifications_list')
+
+@login_required(login_url='/accounts/login/')
+def get_unread_notifications_count_ajax(request):
+    """دریافت تعداد اعلان‌های نخوانده (برای AJAX)"""
+    from django.http import JsonResponse
+    count = Notification.objects.filter(user=request.user, is_read=False).count()
+    return JsonResponse({'unread_count': count})
+
+
+
+@login_required(login_url='/accounts/login/')
+def task_update_status(request, task_id):
+    """تغییر وضعیت وظیفه (فقط مدیر)"""
+    if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
+        messages.error(request, 'شما دسترسی کافی برای این کار ندارید!')
+        return redirect('products:task_list')
+    
+    task = get_object_or_404(Task, id=task_id)
+    
+    if request.method == 'POST':
+        status = request.POST.get('status')
+        if status in ['pending', 'in_progress', 'done', 'rejected']:
+            task.status = status
+            task.save()
+            messages.success(request, f'وضعیت وظیفه "{task.title}" تغییر کرد!')
+    
+    return redirect('products:task_detail', task_id=task.id)
