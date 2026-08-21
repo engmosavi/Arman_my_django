@@ -220,46 +220,24 @@ class TaskFeedback(models.Model):
 
 
 
-
 class Notification(models.Model):
     NOTIFICATION_TYPES = [
         ('task_new', 'وظیفه جدید'),
         ('task_feedback', 'فیدبک جدید'),
-        ('task_status', 'تغییر وضعیت وظیفه'),
-        ('task_reminder', 'یادآوری وظیفه'),
+        ('task_status', 'تغییر وضعیت'),
     ]
     
-    user = models.ForeignKey(
-        User, 
-        on_delete=models.CASCADE, 
-        related_name='notifications',
-        verbose_name="کاربر گیرنده"
-    )
-    sender = models.ForeignKey(
-        User, 
-        on_delete=models.CASCADE, 
-        related_name='sent_notifications',
-        verbose_name="ارسال‌کننده"
-    )
-    notification_type = models.CharField(
-        max_length=20, 
-        choices=NOTIFICATION_TYPES,
-        verbose_name="نوع اعلان"
-    )
-    title = models.CharField(max_length=200, verbose_name="عنوان")
-    message = models.TextField(verbose_name="متن اعلان")
-    link = models.CharField(max_length=500, blank=True, null=True, verbose_name="لینک")
-    is_read = models.BooleanField(default=False, verbose_name="خوانده شده")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_notifications')
+    notification_type = models.CharField(max_length=20, choices=NOTIFICATION_TYPES)
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+    link = models.CharField(max_length=500, blank=True, null=True)
+    is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
-        verbose_name = "اعلان"
-        verbose_name_plural = "اعلان‌ها"
         ordering = ['-created_at']
     
     def __str__(self):
         return f"{self.title} - {self.user.username}"
-    
-    def mark_as_read(self):
-        self.is_read = True
-        self.save()

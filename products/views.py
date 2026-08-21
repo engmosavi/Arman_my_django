@@ -3,18 +3,12 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User, Group
 from django.db.models import Q
-from .models import Product, Category, Attribute
-from .utils import log_activity
+from .models import Product, Category, Attribute, Task, TaskFeedback, Notification
+from .utils import log_activity, create_notification  # ← این خط را اصلاح کنید
 from django.db import connection
-from .models import Task, TaskFeedback
 from django.utils import timezone
-from .models import Notification
-
-
-
+from django.http import JsonResponse
 from django.contrib.auth import logout
-
-from django.shortcuts import redirect
 
 # ============================================================
 # توابع کمکی برای بررسی دسترسی
@@ -109,7 +103,6 @@ def user_create(request):
                 except Group.DoesNotExist:
                     pass
             
-            # ثبت لاگ ایجاد کاربر
             log_activity(
                 user=request.user,
                 action='CREATE',
@@ -196,7 +189,6 @@ def user_edit(request, user_id):
             except Group.DoesNotExist:
                 pass
         
-        # ثبت لاگ ویرایش کاربر
         new_status = "فعال" if user.is_active else "غیرفعال"
         details = f'کاربر "{old_username}" ویرایش شد'
         if old_username != username:
@@ -238,7 +230,6 @@ def user_delete(request, user_id):
     if request.method == 'POST':
         username = user.username
         
-        # ثبت لاگ حذف کاربر
         log_activity(
             user=request.user,
             action='DELETE',
@@ -269,7 +260,6 @@ def user_toggle_active(request, user_id):
     user.save()
     new_status = "فعال" if user.is_active else "غیرفعال"
     
-    # ثبت لاگ تغییر وضعیت
     log_activity(
         user=request.user,
         action='EDIT',
@@ -286,6 +276,7 @@ def user_toggle_active(request, user_id):
 # ============================================================
 # صفحات عمومی (همه نیاز به لاگین دارند)
 # ============================================================
+
 @login_required(login_url='/accounts/login/')
 def product_list(request):
     """نمایش لیست تمام محصولات با قابلیت جستجو در ویژگی‌ها"""
@@ -295,7 +286,6 @@ def product_list(request):
     print(f"🔍 جستجو: {query}")
     
     if query:
-        # ===== جستجو در فیلدهای معمولی =====
         products = Product.objects.filter(
             Q(name__icontains=query) |
             Q(brand__icontains=query) |
@@ -304,7 +294,6 @@ def product_list(request):
         )
         print(f"   فیلدهای معمولی: {products.count()}")
         
-        # ===== جستجو در نام دسته‌بندی =====
         category_products = Product.objects.filter(
             category__name__icontains=query
         )
@@ -312,7 +301,6 @@ def product_list(request):
             products = products | category_products
             print(f"   دسته‌بندی: {category_products.count()}")
         
-        # ===== جستجو در ویژگی‌های پویا (JSON) =====
         all_products = Product.objects.all()
         json_product_ids = []
         
@@ -331,13 +319,11 @@ def product_list(request):
             products = products | json_products
             print(f"   ویژگی‌ها (JSON): {json_products.count()}")
         
-        # حذف تکراری‌ها
         products = products.distinct()
         
     else:
         products = Product.objects.all()
     
-    # ===== فیلتر بر اساس دسته‌بندی =====
     if category_id:
         products = products.filter(category_id=category_id)
     
@@ -417,7 +403,6 @@ def category_create(request):
         else:
             category = Category.objects.create(name=name, description=description)
             
-            # ثبت لاگ ایجاد دسته‌بندی
             log_activity(
                 user=request.user,
                 action='CREATE',
@@ -444,7 +429,6 @@ def category_edit(request, category_id):
         category.description = request.POST.get('description', '')
         category.save()
         
-        # ثبت لاگ ویرایش دسته‌بندی
         log_activity(
             user=request.user,
             action='EDIT',
@@ -468,7 +452,6 @@ def category_delete(request, category_id):
     if request.method == 'POST':
         category_name = category.name
         
-        # ثبت لاگ حذف دسته‌بندی
         log_activity(
             user=request.user,
             action='DELETE',
@@ -519,7 +502,6 @@ def attribute_create(request):
             order=order
         )
         
-        # ثبت لاگ ایجاد ویژگی
         log_activity(
             user=request.user,
             action='CREATE',
@@ -552,7 +534,6 @@ def attribute_edit(request, attribute_id):
         attribute.order = request.POST.get('order', 0)
         attribute.save()
         
-        # ثبت لاگ ویرایش ویژگی
         log_activity(
             user=request.user,
             action='EDIT',
@@ -579,7 +560,6 @@ def attribute_delete(request, attribute_id):
     if request.method == 'POST':
         attribute_name = attribute.name
         
-        # ثبت لاگ حذف ویژگی
         log_activity(
             user=request.user,
             action='DELETE',
@@ -599,6 +579,7 @@ def attribute_delete(request, attribute_id):
 # ============================================================
 # مدیریت محصولات
 # ============================================================
+
 @login_required(login_url='/accounts/login/')
 def custom_logout(request):
     logout(request)
@@ -658,7 +639,6 @@ def product_create(request):
     }
     return render(request, 'products/product_form.html', context)
 
-
 @login_required(login_url='/accounts/login/')
 def product_edit(request, product_id):
     """ویرایش محصول"""
@@ -676,7 +656,6 @@ def product_edit(request, product_id):
         product.model = request.POST.get('model', '')
         product.description = request.POST.get('description', '')
         
-        # ===== قیمت: فقط کاربران مجاز =====
         if can_edit_price(request.user):
             product.price = request.POST.get('price', '')
         
@@ -694,7 +673,6 @@ def product_edit(request, product_id):
         
         product.save()
         
-        # ثبت لاگ ویرایش محصول
         details = f'محصول "{product.name}" ویرایش شد'
         if old_name != product.name:
             details += f' (نام قبلی: {old_name})'
@@ -737,7 +715,6 @@ def product_delete(request, product_id):
     if request.method == 'POST':
         product_name = product.name
         
-        # ثبت لاگ حذف محصول
         log_activity(
             user=request.user,
             action='DELETE',
@@ -766,17 +743,14 @@ def activity_log_list(request):
     
     logs = ActivityLog.objects.all().select_related('user')
     
-    # فیلتر بر اساس نوع عملیات
     action_filter = request.GET.get('action')
     if action_filter:
         logs = logs.filter(action=action_filter)
     
-    # فیلتر بر اساس کاربر
     user_filter = request.GET.get('user')
     if user_filter:
         logs = logs.filter(user__username__icontains=user_filter)
     
-    # فیلتر بر اساس تاریخ
     date_filter = request.GET.get('date')
     if date_filter:
         logs = logs.filter(timestamp__date=date_filter)
@@ -797,10 +771,8 @@ def task_list(request):
     user = request.user
     
     if user.is_superuser or user_in_group(user, 'مدیر'):
-        # مدیر: همه وظایف را می‌بیند
         tasks = Task.objects.all().select_related('assigned_to', 'assigned_by')
     else:
-        # کارشناس: فقط وظایف خودش را می‌بیند
         tasks = Task.objects.filter(assigned_to=user).select_related('assigned_by')
     
     context = {
@@ -866,9 +838,6 @@ def task_create(request):
     }
     return render(request, 'products/task_form.html', context)
 
-
-
-
 @login_required(login_url='/accounts/login/')
 def task_detail(request, task_id):
     task = get_object_or_404(Task, id=task_id)
@@ -898,7 +867,7 @@ def task_detail(request, task_id):
                 task.save()
             
             # ===== ایجاد اعلان برای مدیر =====
-            if user == task.assigned_to:  # اگر کارشناس فیدبک داده
+            if user == task.assigned_to:
                 create_notification(
                     user=task.assigned_by,
                     sender=user,
@@ -919,45 +888,6 @@ def task_detail(request, task_id):
     }
     return render(request, 'products/task_detail.html', context)
 
-
-@login_required(login_url='/accounts/login/')
-def notifications_list(request):
-    """نمایش لیست اعلان‌ها"""
-    notifications = Notification.objects.filter(user=request.user)
-    unread_count = notifications.filter(is_read=False).count()
-    
-    context = {
-        'notifications': notifications,
-        'unread_count': unread_count,
-    }
-    return render(request, 'products/notifications.html', context)
-
-@login_required(login_url='/accounts/login/')
-def notification_mark_read(request, notification_id):
-    """علامت‌گذاری اعلان به عنوان خوانده شده"""
-    notification = get_object_or_404(Notification, id=notification_id, user=request.user)
-    notification.mark_as_read()
-    
-    if notification.link:
-        return redirect(notification.link)
-    return redirect('products:notifications_list')
-
-@login_required(login_url='/accounts/login/')
-def notification_mark_all_read(request):
-    """علامت‌گذاری همه اعلان‌ها به عنوان خوانده شده"""
-    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
-    messages.success(request, 'همه اعلان‌ها به عنوان خوانده شده علامت‌گذاری شدند!')
-    return redirect('products:notifications_list')
-
-@login_required(login_url='/accounts/login/')
-def get_unread_notifications_count_ajax(request):
-    """دریافت تعداد اعلان‌های نخوانده (برای AJAX)"""
-    from django.http import JsonResponse
-    count = Notification.objects.filter(user=request.user, is_read=False).count()
-    return JsonResponse({'unread_count': count})
-
-
-
 @login_required(login_url='/accounts/login/')
 def task_update_status(request, task_id):
     """تغییر وضعیت وظیفه (فقط مدیر)"""
@@ -975,3 +905,27 @@ def task_update_status(request, task_id):
             messages.success(request, f'وضعیت وظیفه "{task.title}" تغییر کرد!')
     
     return redirect('products:task_detail', task_id=task.id)
+
+# ============================================================
+# اعلان‌ها (Toast Notifications)
+# ============================================================
+
+@login_required(login_url='/accounts/login/')
+def get_unread_notifications(request):
+    """دریافت اعلان‌های نخوانده برای AJAX"""
+    notifications = Notification.objects.filter(user=request.user, is_read=False)
+    
+    new_notifs = []
+    for notif in notifications[:5]:
+        new_notifs.append({
+            'id': notif.id,
+            'title': notif.title,
+            'message': notif.message,
+            'link': notif.link,
+            'created_at': notif.created_at.strftime('%H:%M')
+        })
+    
+    return JsonResponse({
+        'unread_count': notifications.count(),
+        'new_notifications': new_notifs,
+    })

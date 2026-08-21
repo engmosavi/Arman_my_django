@@ -73,6 +73,9 @@
     </div>
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
 <script>
     // تنظیم تاریخ پیش‌فرض (۱ روز بعد)
     document.addEventListener('DOMContentLoaded', function() {
@@ -86,5 +89,54 @@
         var minutes = String(tomorrow.getMinutes()).padStart(2, '0');
         deadlineInput.value = year + '-' + month + '-' + day + 'T' + hours + ':' + minutes;
     });
+
+    // ===== نمایش Toast برای پیام‌های موفقیت =====
+    function showToast(title, message) {
+        var container = document.getElementById('toast-container');
+        if (!container) {
+            // اگر container وجود نداشت، ایجاد کن
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'position-fixed bottom-0 end-0 p-3';
+            container.style.zIndex = '9999';
+            document.body.appendChild(container);
+        }
+        
+        var toast = document.createElement('div');
+        toast.className = 'toast align-items-center text-white bg-success border-0 show';
+        toast.role = 'alert';
+        toast.ariaLive = 'assertive';
+        toast.ariaAtomic = 'true';
+        toast.style.minWidth = '300px';
+        toast.style.marginBottom = '10px';
+        toast.style.borderRadius = '10px';
+        toast.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+        
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <strong>${title}</strong><br>
+                    <small>${message}</small>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        container.appendChild(toast);
+        
+        setTimeout(function() {
+            toast.classList.remove('show');
+            setTimeout(function() {
+                toast.remove();
+            }, 300);
+        }, 5000);
+    }
+
+    // ===== نمایش پیام‌های Django =====
+    {% if messages %}
+        {% for message in messages %}
+            showToast('✅ موفق', '{{ message|escapejs }}');
+        {% endfor %}
+    {% endif %}
 </script>
 {% endblock %}
