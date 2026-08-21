@@ -1,5 +1,6 @@
 from django.apps import AppConfig
-from django.db.models.signals import post_migrate
+from django.db.models.signals import post_migrate, post_save
+from django.dispatch import receiver
 
 
 def create_groups_and_permissions(sender, **kwargs):
@@ -60,6 +61,21 @@ def create_groups_and_permissions(sender, **kwargs):
         print(f"   - {group.name} (کاربران: {user_count} | دسترسی‌ها: {perm_count})")
 
 
+# ===== سیگنال برای اضافه کردن خودکار کاربران به گروه =====
+@receiver(post_save, sender='auth.User')
+def add_user_to_group(sender, instance, created, **kwargs):
+    """وقتی کاربر جدید ایجاد می‌شود، به گروه 'کارشناس قیمت' اضافه کن"""
+    if created:
+        try:
+            from django.contrib.auth.models import Group
+            group = Group.objects.get(name='کارشناس قیمت')
+            if not instance.groups.filter(name='کارشناس قیمت').exists():
+                instance.groups.add(group)
+                print(f"✅ کاربر {instance.username} به گروه 'کارشناس قیمت' اضافه شد")
+        except Group.DoesNotExist:
+            print("⚠️ گروه 'کارشناس قیمت' وجود ندارد، ابتدا آن را ایجاد کنید")
+
+
 class ProductsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'products'
@@ -75,3 +91,7 @@ class ProductsConfig(AppConfig):
         user_logged_in.connect(log_user_login)
         user_logged_out.connect(log_user_logout)
         print("✅ سیگنال‌های لاگین و خروج ثبت شدند")
+        
+        # ===== ثبت سیگنال برای اضافه کردن خودکار کاربران به گروه =====
+        post_save.connect(add_user_to_group, sender='auth.User')
+        print("✅ سیگنال اضافه شدن خودکار کاربران به گروه ثبت شد")

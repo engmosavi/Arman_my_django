@@ -7,10 +7,13 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* ===== تنظیمات کلی ===== */
         body {
             background: #f0f2f5;
             font-family: 'Tahoma', sans-serif;
         }
+        
+        /* ===== سایدبار ===== */
         .sidebar {
             background: linear-gradient(180deg, #2c3e50 0%, #1a252f 100%);
             min-height: 100vh;
@@ -35,9 +38,13 @@
             margin-left: 10px;
             width: 20px;
         }
+        
+        /* ===== محتوای اصلی ===== */
         .content {
             padding: 30px;
         }
+        
+        /* ===== کارت‌ها ===== */
         .card {
             border-radius: 15px;
             border: none;
@@ -47,6 +54,8 @@
         .card:hover {
             box-shadow: 0 5px 20px rgba(0,0,0,0.1);
         }
+        
+        /* ===== کارت‌های آمار ===== */
         .stat-card {
             background: white;
             border-radius: 15px;
@@ -62,11 +71,8 @@
             justify-content: center;
             font-size: 28px;
         }
-        .navbar-custom {
-            background: white;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            padding: 15px 0;
-        }
+        
+        /* ===== دکمه‌ها ===== */
         .btn-primary {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border: none;
@@ -80,6 +86,8 @@
         .btn-danger {
             border-radius: 10px;
         }
+        
+        /* ===== جدول ===== */
         .table {
             background: white;
             border-radius: 15px;
@@ -89,10 +97,14 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
         }
+        
+        /* ===== هشدارها ===== */
         .alert {
             border-radius: 15px;
             border: none;
         }
+        
+        /* ===== فرم‌ها ===== */
         .form-control, .form-select {
             border-radius: 10px;
             padding: 12px 15px;
@@ -106,6 +118,8 @@
             font-weight: bold;
             color: #2d3436;
         }
+        
+        /* ===== مسیرها ===== */
         .breadcrumb {
             background: transparent;
             padding: 0;
@@ -114,83 +128,166 @@
             color: #667eea;
             text-decoration: none;
         }
+        
+        /* ===== اعلان‌ها (Toast) ===== */
+        .toast-container {
+            z-index: 9999;
+        }
+        .toast {
+            min-width: 320px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .toast:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+        }
+        .toast .toast-body {
+            padding: 14px 20px;
+        }
+        
+        /* ===== نشانگر اعلان (Badge) ===== */
+        .notification-badge {
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 11px;
+            margin-right: 5px;
+            display: none;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+        
+        /* ===== واکنش‌گرا ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+            .content {
+                padding: 15px;
+            }
+            .toast {
+                min-width: 280px;
+            }
+        }
     </style>
 </head>
 <body>
+
+    <!-- ============================================================ -->
+    <!-- Toast Container برای نمایش اعلان‌های خودکار -->
+    <!-- ============================================================ -->
+    <div class="position-fixed bottom-0 end-0 p-3 toast-container">
+        <div id="toast-container"></div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- محتوای اصلی -->
+    <!-- ============================================================ -->
     <div class="container-fluid">
         <div class="row">
-            <!-- سایدبار -->
-           <div class="col-md-2 sidebar d-none d-md-block">
-    <div class="text-center text-white mb-4">
-        <i class="fas fa-microchip fa-3x"></i>
-        <h5 class="mt-2">پنل مدیریت</h5>
-    </div>
-    <nav class="nav flex-column">
-        <!-- داشبورد -->
-        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
-           href="{% url 'products:dashboard' %}">
-            <i class="fas fa-chart-pie"></i> داشبورد
-        </a>
-        
-        <!-- دسته‌بندی‌ها -->
-        <a class="nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}" 
-           href="{% url 'products:category_list' %}">
-            <i class="fas fa-tags"></i> دسته‌بندی‌ها
-        </a>
-        
-        <!-- ویژگی‌ها - با لینک مستقیم -->
-            <a class="nav-link {% if 'attribute' in request.resolver_match.url_name %}active{% endif %}" 
-             href="{% url 'products:attribute_list' %}">  <!-- ← اینجا صحیح است -->
-                <i class="fas fa-list"></i> ویژگی‌ها
-            </a>
-        
-        <!-- محصول جدید -->
-        <a class="nav-link {% if request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_edit' %}active{% endif %}" 
-        href="/dashboard/products/create/?category=1">
-            <i class="fas fa-plus-circle"></i> محصول جدید
-        </a>
-        
-        <!-- فروشگاه -->
-        <a class="nav-link {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" 
-           href="{% url 'products:product_list' %}">
-            <i class="fas fa-store"></i> فروشگاه
-        </a>
-        
-        <hr class="border-secondary">
-               {% if request.user.is_superuser %}
-        <a class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}" 
-           href="{% url 'products:user_list' %}">
-            <i class="fas fa-users-cog"></i> مدیریت کاربران
-        </a>
-        {% endif %}
-
-
-
-        <!-- وظایف -->
-        <a class="nav-link {% if 'task' in request.resolver_match.url_name %}active{% endif %}" 
-        href="{% url 'products:task_list' %}">
-            <i class="fas fa-tasks"></i> وظایف
-        </a>
-
-        {% if request.user.is_superuser %}
-        <a class="nav-link {% if 'log' in request.resolver_match.url_name %}active{% endif %}" 
-        href="{% url 'products:activity_log_list' %}">
-            <i class="fas fa-history"></i> گزارش فعالیت‌ها
-        </a>
-        {% endif %}
-        <!-- خروج -->
-        <a class="nav-link text-danger" href="{% url 'products:logout' %}">
-            <i class="fas fa-sign-out-alt"></i> خروج
-        </a>
-        <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
-            {% csrf_token %}
-        </form>
-    </nav>
-</div>
             
+            <!-- ============================================================ -->
+            <!-- سایدبار -->
+            <!-- ============================================================ -->
+            <div class="col-md-2 sidebar d-none d-md-block">
+                <div class="text-center text-white mb-4">
+                    <i class="fas fa-microchip fa-3x"></i>
+                    <h5 class="mt-2">پنل مدیریت</h5>
+                </div>
+                <nav class="nav flex-column">
+                    
+                    <!-- داشبورد -->
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+                       href="{% url 'products:dashboard' %}">
+                        <i class="fas fa-chart-pie"></i> داشبورد
+                    </a>
+                    
+                    <!-- دسته‌بندی‌ها -->
+                    <a class="nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="{% url 'products:category_list' %}">
+                        <i class="fas fa-tags"></i> دسته‌بندی‌ها
+                    </a>
+                    
+                    <!-- ویژگی‌ها -->
+                    <a class="nav-link {% if 'attribute' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="{% url 'products:attribute_list' %}">
+                        <i class="fas fa-list"></i> ویژگی‌ها
+                    </a>
+                    
+                    <!-- محصول جدید -->
+                    <a class="nav-link {% if request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_edit' %}active{% endif %}" 
+                       href="/dashboard/products/create/?category=1">
+                        <i class="fas fa-plus-circle"></i> محصول جدید
+                    </a>
+                    
+                    <!-- فروشگاه -->
+                    <a class="nav-link {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" 
+                       href="{% url 'products:product_list' %}">
+                        <i class="fas fa-store"></i> فروشگاه
+                    </a>
+                    
+                    <hr class="border-secondary">
+                    
+                    <!-- مدیریت کاربران (فقط سوپر یوزر) -->
+                    {% if request.user.is_superuser %}
+                    <a class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="{% url 'products:user_list' %}">
+                        <i class="fas fa-users-cog"></i> مدیریت کاربران
+                    </a>
+                    {% endif %}
+
+                    <!-- وظایف -->
+                    <a class="nav-link {% if 'task' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="{% url 'products:task_list' %}">
+                        <i class="fas fa-tasks"></i> وظایف
+                    </a>
+
+                    <!-- ===== اعلان‌ها (فقط نمایش Badge خودکار) ===== -->
+                    <a class="nav-link" href="#" onclick="return false;" id="notification-bell">
+                        <i class="fas fa-bell"></i> اعلان‌ها
+                        <span class="badge bg-danger rounded-pill ms-1 notification-badge" id="unread-badge">0</span>
+                    </a>
+
+                    <!-- گزارش فعالیت‌ها (فقط سوپر یوزر) -->
+                    {% if request.user.is_superuser %}
+                    <a class="nav-link {% if 'log' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="{% url 'products:activity_log_list' %}">
+                        <i class="fas fa-history"></i> گزارش فعالیت‌ها
+                    </a>
+                    {% endif %}
+                    
+                    <hr class="border-secondary">
+                    
+                    <!-- خروج -->
+                    <a class="nav-link text-danger" href="{% url 'products:logout' %}">
+                        <i class="fas fa-sign-out-alt"></i> خروج
+                    </a>
+                    <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
+                        {% csrf_token %}
+                    </form>
+                    
+                </nav>
+            </div>
+            
+            <!-- ============================================================ -->
             <!-- محتوای اصلی -->
+            <!-- ============================================================ -->
             <div class="col-md-10 content">
-                <!-- نمایش پیام‌ها -->
+                
+                <!-- نمایش پیام‌های سیستم -->
                 {% if messages %}
                     {% for message in messages %}
                         <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
@@ -203,10 +300,163 @@
                 <!-- محتوای صفحه -->
                 {% block content %}
                 {% endblock %}
+                
             </div>
         </div>
     </div>
+
+    <!-- ============================================================ -->
+    <!-- اسکریپت‌ها -->
+    <!-- ============================================================ -->
     
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- ===== سیستم اعلان‌های خودکار (بدون نیاز به کلیک) ===== -->
+    <script>
+        (function() {
+            'use strict';
+            
+            // ============================================================
+            // نمایش Toast خودکار
+            // ============================================================
+            function showToast(title, message, link = null) {
+                const container = document.getElementById('toast-container');
+                if (!container) {
+                    console.warn('Toast container not found!');
+                    return;
+                }
+                
+                const toast = document.createElement('div');
+                toast.className = 'toast align-items-center text-white bg-primary border-0 show';
+                toast.role = 'alert';
+                toast.ariaLive = 'assertive';
+                toast.ariaAtomic = 'true';
+                
+                let linkHtml = '';
+                if (link) {
+                    linkHtml = `<br><a href="${link}" class="text-white text-decoration-underline" style="cursor:pointer;">🔗 مشاهده</a>`;
+                }
+                
+                toast.innerHTML = `
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <strong>${title}</strong><br>
+                            <small>${message}</small>
+                            ${linkHtml}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="بستن"></button>
+                    </div>
+                `;
+                
+                // اگر لینک داشت، با کلیک روی Toast به آن لینک برود
+                if (link) {
+                    toast.style.cursor = 'pointer';
+                    toast.addEventListener('click', function(e) {
+                        if (e.target.tagName !== 'BUTTON') {
+                            window.location.href = link;
+                        }
+                    });
+                }
+                
+                container.appendChild(toast);
+                
+                // حذف خودکار بعد از 8 ثانیه
+                setTimeout(function() {
+                    toast.classList.remove('show');
+                    setTimeout(function() {
+                        if (toast.parentNode) {
+                            toast.parentNode.removeChild(toast);
+                        }
+                    }, 300);
+                }, 8000);
+            }
+            
+            // ============================================================
+            // به‌روزرسانی خودکار Badge
+            // ============================================================
+            function updateBadge(count) {
+                const badge = document.getElementById('unread-badge');
+                if (!badge) return;
+                
+                badge.textContent = count;
+                badge.style.display = count > 0 ? 'inline' : 'none';
+            }
+            
+            // ============================================================
+            // دریافت خودکار اعلان‌های جدید از سرور
+            // ============================================================
+            let lastNotificationCount = 0;
+            
+            function checkNewNotifications() {
+                fetch('/notifications/unread/', {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin'
+                })
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function(data) {
+                    // بروزرسانی خودکار Badge
+                    updateBadge(data.unread_count);
+                    
+                    // نمایش خودکار اعلان‌های جدید
+                    if (data.new_notifications && data.new_notifications.length > 0) {
+                        // فقط اعلان‌های جدیدی که قبلاً نمایش داده نشده‌اند
+                        if (data.unread_count > lastNotificationCount) {
+                            data.new_notifications.forEach(function(notif) {
+                                showToast(notif.title, notif.message, notif.link);
+                            });
+                        }
+                        lastNotificationCount = data.unread_count;
+                    }
+                })
+                .catch(function(error) {
+                    console.warn('Error checking notifications:', error);
+                });
+            }
+            
+            // ============================================================
+            // راه‌اندازی خودکار (بدون نیاز به کلیک)
+            // ============================================================
+            document.addEventListener('DOMContentLoaded', function() {
+                // چک کردن اولیه بعد از 1 ثانیه
+                setTimeout(checkNewNotifications, 1000);
+                
+                // چک کردن خودکار هر 4 ثانیه (مثل پیام‌رسان)
+                setInterval(checkNewNotifications, 4000);
+            });
+            
+            // ============================================================
+            // توابع global برای استفاده در سایر صفحات
+            // ============================================================
+            window.showToast = showToast;
+            window.checkNewNotifications = checkNewNotifications;
+            
+        })();
+    </script>
+    
+    <!-- ============================================================ -->
+    <!-- نمایش خودکار پیام‌های Django با Toast -->
+    <!-- ============================================================ -->
+    {% if messages %}
+    <script>
+        (function() {
+            {% for message in messages %}
+                showToast(
+                    '{% if message.tags == "success" %}✅ موفق{% elif message.tags == "error" %}❌ خطا{% elif message.tags == "warning" %}⚠️ هشدار{% else %}ℹ️ اطلاع{% endif %}',
+                    '{{ message|escapejs }}'
+                );
+            {% endfor %}
+        })();
+    </script>
+    {% endif %}
+    
 </body>
 </html>

@@ -912,11 +912,13 @@ def task_update_status(request, task_id):
 
 @login_required(login_url='/accounts/login/')
 def get_unread_notifications(request):
-    """دریافت اعلان‌های نخوانده برای AJAX"""
-    notifications = Notification.objects.filter(user=request.user, is_read=False)
+    """دریافت اعلان‌های نخوانده (برای AJAX)"""
+    # دریافت اعلان‌های نخوانده
+    notifications = Notification.objects.filter(user=request.user, is_read=False).order_by('-created_at')
     
+    # تبدیل به لیست JSON
     new_notifs = []
-    for notif in notifications[:5]:
+    for notif in notifications[:10]:  # حداکثر ۱۰ اعلان جدید
         new_notifs.append({
             'id': notif.id,
             'title': notif.title,

@@ -734,3 +734,5 @@ Traceback (most recent call last):
     raise NoReverseMatch(msg)
 django.urls.exceptions.NoReverseMatch: Reverse for 'notifications_list' not found. 'notifications_list' is not a valid view function or pattern name.
 ERROR 2026-08-21 13:38:11,400 log 1076 14052 "GET /dashboard/ HTTP/1.1" 500 156552
+WARNING 2026-08-21 15:17:23,951 log 5508 10316 Not Found: /favicon.ico
+WARNING 2026-08-21 15:17:23,952 log 5508 10316 "GET /favicon.ico HTTP/1.1" 404 10203
