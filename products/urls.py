@@ -60,4 +60,7 @@ urlpatterns = [
     # ===== یادآوری و پاسخ به فیدبک =====
     path('tasks/<int:task_id>/reminder/', views.task_reminder, name='task_reminder'),
     path('feedback/<int:feedback_id>/reply/', views.feedback_reply, name='feedback_reply'),
+
+    path('tasks/<int:task_id>/delete/', views.task_delete, name='task_delete'),
+
 ]

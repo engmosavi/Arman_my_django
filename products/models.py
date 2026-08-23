@@ -206,7 +206,7 @@ class Task(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     has_new_feedback = models.BooleanField(default=False, verbose_name="فیدبک جدید دارد")
     has_new_reply = models.BooleanField(default=False, verbose_name="پاسخ جدید دارد")
-    
+
     class Meta:
         verbose_name = "وظیفه"
         verbose_name_plural = "وظایف"
@@ -286,7 +286,7 @@ class TaskReminder(models.Model):
         related_name='sent_reminders',
         verbose_name="ارسال‌کننده"
     )
-    message = models.TextField(verbose_name="پیام یادآوری")
+    message = models.TextField(verbose_name="پیام یادآوری")  # ← اینجا باید باشد
     file = models.FileField(
         upload_to='tasks/reminders/',
         blank=True, 
@@ -302,7 +302,6 @@ class TaskReminder(models.Model):
     
     def __str__(self):
         return f"یادآوری {self.task.title} - {self.created_at.strftime('%Y/%m/%d %H:%M')}"
-
 
 class FeedbackReply(models.Model):
     """پاسخ به فیدبک"""

@@ -5,8 +5,14 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2><i class="fas fa-tasks text-primary"></i> {{ task.title }}</h2>
-    <div>
-
+    <div class="d-flex gap-2">
+        <!-- ===== دکمه حذف (فقط مدیر) ===== -->
+        {% if is_manager %}
+        <a href="{% url 'products:task_delete' task.id %}" class="btn btn-danger">
+            <i class="fas fa-trash"></i> حذف
+        </a>
+        {% endif %}
+        
         <a href="{% url 'products:task_list' %}" class="btn btn-secondary">
             <i class="fas fa-arrow-left"></i> بازگشت
         </a>
@@ -62,88 +68,86 @@
             </div>
         </div>
 
-        <!-- ===== فیدبک‌ها با امکان پاسخ ===== -->
+        <!-- ===== فیدبک‌ها (فقط در صورت وجود) ===== -->
+        {% if feedbacks %}
         <div class="card mb-4">
             <div class="card-header bg-info text-white">
                 <span class="fw-bold"><i class="fas fa-comments"></i> فیدبک‌ها</span>
             </div>
             <div class="card-body">
-                {% if feedbacks %}
-                    {% for feedback in feedbacks %}
-                    <div class="border-bottom pb-3 mb-3">
-                        <div class="d-flex justify-content-between">
-                            <strong>{{ feedback.user.get_full_name|default:feedback.user.username }}</strong>
-                            <small class="text-muted">{{ feedback.created_at|date:"Y/m/d H:i" }}</small>
-                        </div>
-                        <p class="mt-2">{{ feedback.description|linebreaks }}</p>
-                        {% if feedback.file %}
-                        <a href="{{ feedback.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                            <i class="fas fa-paperclip"></i> فایل ضمیمه
-                        </a>
-                        {% endif %}
-                        
-                        <!-- ===== پاسخ‌های این فیدبک ===== -->
-                        {% if feedback.replies.all %}
-                            <div class="mt-2 me-3">
-                                {% for reply in feedback.replies.all %}
-                                <div class="bg-light p-2 rounded-3 mb-2">
-                                    <div class="d-flex justify-content-between">
-                                        <strong class="text-primary">{{ reply.user.get_full_name|default:reply.user.username }}</strong>
-                                        <small class="text-muted">{{ reply.created_at|date:"Y/m/d H:i" }}</small>
-                                    </div>
-                                    <p class="mt-1 mb-1">{{ reply.description }}</p>
-                                    {% if reply.file %}
-                                    <a href="{{ reply.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                        <i class="fas fa-paperclip"></i> فایل
-                                    </a>
-                                    {% endif %}
-                                </div>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-                        
-                        <!-- ===== دکمه پاسخ (فقط مدیر) ===== -->
-                        {% if is_manager %}
-                        <button class="btn btn-sm btn-primary mt-2" type="button" 
-                                data-bs-toggle="collapse" 
-                                data-bs-target="#replyForm{{ feedback.id }}">
-                            <i class="fas fa-reply"></i> پاسخ
-                        </button>
-                        
-                        <!-- ===== فرم پاسخ (مخفی) ===== -->
-                        <div class="collapse mt-2" id="replyForm{{ feedback.id }}">
-                            <div class="card card-body bg-light">
-                                <form method="post" action="{% url 'products:feedback_reply' feedback.id %}" enctype="multipart/form-data">
-                                    {% csrf_token %}
-                                    <div class="mb-2">
-                                        <label for="reply_desc_{{ feedback.id }}" class="form-label">متن پاسخ *</label>
-                                        <textarea name="description" id="reply_desc_{{ feedback.id }}" 
-                                                class="form-control" rows="2" required></textarea>
-                                    </div>
-                                    <div class="mb-2">
-                                        <label for="reply_file_{{ feedback.id }}" class="form-label">فایل (اختیاری)</label>
-                                        <input type="file" name="file" id="reply_file_{{ feedback.id }}" 
-                                            class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                    </div>
-                                    <button type="submit" class="btn btn-primary btn-sm">
-                                        <i class="fas fa-paper-plane"></i> ارسال پاسخ
-                                    </button>
-                                    <button type="button" class="btn btn-secondary btn-sm" 
-                                            data-bs-toggle="collapse" 
-                                            data-bs-target="#replyForm{{ feedback.id }}">
-                                        انصراف
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                        {% endif %}
+                {% for feedback in feedbacks %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ feedback.user.get_full_name|default:feedback.user.username }}</strong>
+                        <small class="text-muted">{{ feedback.created_at|date:"Y/m/d H:i" }}</small>
                     </div>
-                    {% endfor %}
-                {% else %}
-                    <p class="text-muted text-center">هنوز هیچ فیدبکی ارسال نشده است.</p>
-                {% endif %}
+                    <p class="mt-2">{{ feedback.description|linebreaks }}</p>
+                    {% if feedback.file %}
+                    <a href="{{ feedback.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-paperclip"></i> فایل ضمیمه
+                    </a>
+                    {% endif %}
+                    
+                    <!-- ===== پاسخ‌های این فیدبک ===== -->
+                    {% if feedback.replies.all %}
+                        <div class="mt-2 me-3">
+                            {% for reply in feedback.replies.all %}
+                            <div class="bg-light p-2 rounded-3 mb-2">
+                                <div class="d-flex justify-content-between">
+                                    <strong class="text-primary">{{ reply.user.get_full_name|default:reply.user.username }}</strong>
+                                    <small class="text-muted">{{ reply.created_at|date:"Y/m/d H:i" }}</small>
+                                </div>
+                                <p class="mt-1 mb-1">{{ reply.description }}</p>
+                                {% if reply.file %}
+                                <a href="{{ reply.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-paperclip"></i> فایل
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <!-- ===== دکمه پاسخ (فقط مدیر) ===== -->
+                    {% if is_manager %}
+                    <button class="btn btn-sm btn-primary mt-2" type="button" 
+                            data-bs-toggle="collapse" 
+                            data-bs-target="#replyForm{{ feedback.id }}">
+                        <i class="fas fa-reply"></i> پاسخ
+                    </button>
+                    
+                    <!-- ===== فرم پاسخ (مخفی) ===== -->
+                    <div class="collapse mt-2" id="replyForm{{ feedback.id }}">
+                        <div class="card card-body bg-light">
+                            <form method="post" action="{% url 'products:feedback_reply' feedback.id %}" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <div class="mb-2">
+                                    <label for="reply_desc_{{ feedback.id }}" class="form-label">متن پاسخ *</label>
+                                    <textarea name="description" id="reply_desc_{{ feedback.id }}" 
+                                            class="form-control" rows="2" required></textarea>
+                                </div>
+                                <div class="mb-2">
+                                    <label for="reply_file_{{ feedback.id }}" class="form-label">فایل (اختیاری)</label>
+                                    <input type="file" name="file" id="reply_file_{{ feedback.id }}" 
+                                        class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-paper-plane"></i> ارسال پاسخ
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" 
+                                        data-bs-toggle="collapse" 
+                                        data-bs-target="#replyForm{{ feedback.id }}">
+                                    انصراف
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
             </div>
         </div>
+        {% endif %}
     </div>
 
     <!-- ===== ستون عملیات ===== -->
@@ -248,4 +252,34 @@
         {% endif %}
     </div>
 </div>
+
+<!-- ===== تاریخچه پیگیری‌ها (فقط در صورت وجود) ===== -->
+{% if task.reminders.all %}
+<div class="card mb-4">
+    <div class="card-header bg-warning">
+        <span class="fw-bold"><i class="fas fa-bell"></i> تاریخچه پیگیری‌ها</span>
+        <button class="btn btn-sm btn-light float-start" type="button" data-bs-toggle="collapse" data-bs-target="#reminderHistory" aria-expanded="false">
+            <i class="fas fa-chevron-down"></i> نمایش/مخفی
+        </button>
+    </div>
+    <div class="collapse" id="reminderHistory">
+        <div class="card-body">
+            {% for reminder in task.reminders.all %}
+            <div class="border-bottom pb-2 mb-2">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ reminder.sent_by.get_full_name|default:reminder.sent_by.username }}</strong>
+                    <small class="text-muted">{{ reminder.created_at|date:"Y/m/d H:i" }}</small>
+                </div>
+                <p class="mt-1 mb-1">{{ reminder.message|linebreaks }}</p>
+                {% if reminder.file %}
+                <a href="{{ reminder.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-paperclip"></i> فایل ضمیمه
+                </a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

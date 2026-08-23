@@ -976,6 +976,36 @@ def task_update_status(request, task_id):
 
 
 @login_required(login_url='/accounts/login/')
+def task_delete(request, task_id):
+    """حذف وظیفه (فقط مدیر)"""
+    if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
+        messages.error(request, 'شما دسترسی کافی برای این کار ندارید!')
+        return redirect('products:task_list')
+    
+    task = get_object_or_404(Task, id=task_id)
+    
+    if request.method == 'POST':
+        task_title = task.title
+        
+        log_activity(
+            user=request.user,
+            action='DELETE',
+            model_name='Task',
+            object_name=task_title,
+            object_id=task.id,
+            details=f'وظیفه "{task_title}" توسط {request.user.username} حذف شد',
+            request=request
+        )
+        
+        task.delete()
+        messages.success(request, f'وظیفه "{task_title}" با موفقیت حذف شد!')
+        return redirect('products:task_list')
+    
+    return render(request, 'products/task_confirm_delete.html', {'task': task})
+
+
+
+@login_required(login_url='/accounts/login/')
 def task_reminder(request, task_id):
     """ارسال یادآوری/پیگیری مجدد برای Task (فقط مدیر)"""
     if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
@@ -985,9 +1015,8 @@ def task_reminder(request, task_id):
     task = get_object_or_404(Task, id=task_id)
     
     if request.method == 'POST':
-        message = request.POST.get('message', '').strip()
+        message = request.POST.get('message', '').strip()  # ← دریافت پیام
         file = request.FILES.get('file')
-
         
         if not message:
             messages.error(request, 'لطفاً پیام یادآوری را وارد کنید!')
@@ -997,11 +1026,9 @@ def task_reminder(request, task_id):
         reminder = TaskReminder.objects.create(
             task=task,
             sent_by=request.user,
-            message=message,
+            message=message,  # ← ذخیره پیام
             file=file
-
         )
-        
         # ===== ایجاد اعلان برای کارشناس =====
         create_notification(
             user=task.assigned_to,
