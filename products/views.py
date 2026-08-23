@@ -974,7 +974,6 @@ def task_update_status(request, task_id):
     
     return redirect('products:task_detail', task_id=task.id)
 
-
 @login_required(login_url='/accounts/login/')
 def task_delete(request, task_id):
     """حذف وظیفه (فقط مدیر)"""
@@ -982,22 +981,18 @@ def task_delete(request, task_id):
         messages.error(request, 'شما دسترسی کافی برای این کار ندارید!')
         return redirect('products:task_list')
     
+    # ===== دریافت Task با مدیریت خطا =====
     task = get_object_or_404(Task, id=task_id)
     
     if request.method == 'POST':
         task_title = task.title
         
-        log_activity(
-            user=request.user,
-            action='DELETE',
-            model_name='Task',
-            object_name=task_title,
-            object_id=task.id,
-            details=f'وظیفه "{task_title}" توسط {request.user.username} حذف شد',
-            request=request
-        )
+        # ===== حذف اعلان‌های مربوط به این Task =====
+        Notification.objects.filter(link__contains=f'/tasks/{task.id}/').delete()
         
+        # ===== حذف خود Task =====
         task.delete()
+        
         messages.success(request, f'وظیفه "{task_title}" با موفقیت حذف شد!')
         return redirect('products:task_list')
     

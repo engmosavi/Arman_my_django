@@ -27,6 +27,8 @@ class ActivityLog(models.Model):
     
     def __str__(self):
         return f"{self.user.username} - {self.get_action_display()} - {self.timestamp}"
+
+
 # ========== مدل دسته‌بندی ==========
 class Category(models.Model):
     """دسته‌بندی محصولات با ویژگی‌های پویا"""
@@ -87,7 +89,6 @@ class Attribute(models.Model):
 # ========== مدل محصول ==========
 class Product(models.Model):
     """محصول اصلی با ویژگی‌های پویا"""
-    # اطلاعات پایه
     category = models.ForeignKey(
         Category, 
         on_delete=models.CASCADE, 
@@ -98,7 +99,6 @@ class Product(models.Model):
     brand = models.CharField(max_length=100, verbose_name="برند/شرکت سازنده")
     model = models.CharField(max_length=100, verbose_name="مدل دقیق", blank=True)
     
-    # ویژگی‌های پویا در JSON ذخیره میشوند
     attributes = models.JSONField(
         default=dict, 
         blank=True,
@@ -106,7 +106,6 @@ class Product(models.Model):
         help_text="ویژگی‌های پویا که بر اساس دسته‌بندی تعریف میشوند"
     )
     
-    # فایل‌ها و تصاویر
     image = models.ImageField(
         upload_to='products/images/', 
         blank=True, 
@@ -120,11 +119,9 @@ class Product(models.Model):
         verbose_name="فایل دیتاشیت (PDF)"
     )
     
-    # قیمت و توضیحات
     price = models.CharField(max_length=100, blank=True, null=True, verbose_name="قیمت")
     description = models.TextField(blank=True, verbose_name="توضیحات تکمیلی")
     
-    # تاریخ ثبت
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -132,7 +129,6 @@ class Product(models.Model):
         return f"{self.brand} - {self.name} ({self.model})"
     
     def get_attribute_value(self, attr_name):
-        """دریافت مقدار یک ویژگی خاص"""
         return self.attributes.get(attr_name, "")
     
     class Meta:
@@ -140,7 +136,8 @@ class Product(models.Model):
         verbose_name_plural = "محصولات"
         ordering = ['-created_at']
 
-#
+
+# ========== مدل مشتری ==========
 class Customer(models.Model):
     """مدل مشتری"""
     code = models.CharField(max_length=50, blank=True, null=True, verbose_name="کد مشتری")
@@ -158,12 +155,14 @@ class Customer(models.Model):
         return f"{self.name} ({self.code})" if self.code else self.name
 
 
+# ========== مدل وظیفه ==========
 class Task(models.Model):
     STATUS_CHOICES = [
         ('pending', 'در انتظار'),
         ('in_progress', 'در حال انجام'),
         ('done', 'انجام شده'),
         ('rejected', 'رد شده'),
+        ('expired', 'منقضی شده'),
     ]
     
     title = models.CharField(max_length=200, verbose_name="عنوان وظیفه")
@@ -202,11 +201,18 @@ class Task(models.Model):
         verbose_name="وضعیت"
     )
     is_viewed = models.BooleanField(default=False, verbose_name="دیده شده")
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
     has_new_feedback = models.BooleanField(default=False, verbose_name="فیدبک جدید دارد")
     has_new_reply = models.BooleanField(default=False, verbose_name="پاسخ جدید دارد")
-
+    
+    # ===== فیلدهای انقضا =====
+    is_expired = models.BooleanField(default=False, verbose_name="منقضی شده")
+    expired_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان انقضا")
+    reminder_sent = models.BooleanField(default=False, verbose_name="یادآوری ارسال شده")
+    reminder_sent_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان یادآوری")
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
     class Meta:
         verbose_name = "وظیفه"
         verbose_name_plural = "وظایف"
@@ -216,6 +222,7 @@ class Task(models.Model):
         return f"{self.title} - {self.assigned_to.username}"
 
 
+# ========== مدل فیدبک ==========
 class TaskFeedback(models.Model):
     task = models.ForeignKey(
         Task, 
@@ -246,18 +253,25 @@ class TaskFeedback(models.Model):
         return f"فیدبک {self.task.title} - {self.user.username}"
 
 
-
+# ========== مدل اعلان ==========
 class Notification(models.Model):
     NOTIFICATION_TYPES = [
         ('task_new', 'وظیفه جدید'),
         ('task_feedback', 'فیدبک جدید'),
         ('task_status', 'تغییر وضعیت'),
-        ('feedback_reply', 'پاسخ به فیدبک'),  # ← این خط را اضافه کنید
-
+        ('feedback_reply', 'پاسخ به فیدبک'),
+        ('task_reminder', 'یادآوری'),
+        ('task_expired', 'منقضی شده'),
     ]
     
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
-    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_notifications')
+    sender = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='sent_notifications',
+        null=True,      # ← این خط را اضافه کنید
+        blank=True      # ← این خط را اضافه کنید
+    )
     notification_type = models.CharField(max_length=20, choices=NOTIFICATION_TYPES)
     title = models.CharField(max_length=200)
     message = models.TextField()
@@ -272,6 +286,7 @@ class Notification(models.Model):
         return f"{self.title} - {self.user.username}"
 
 
+# ========== مدل یادآوری ==========
 class TaskReminder(models.Model):
     """یادآوری/پیگیری مجدد برای Task"""
     task = models.ForeignKey(
@@ -286,7 +301,7 @@ class TaskReminder(models.Model):
         related_name='sent_reminders',
         verbose_name="ارسال‌کننده"
     )
-    message = models.TextField(verbose_name="پیام یادآوری")  # ← اینجا باید باشد
+    message = models.TextField(verbose_name="پیام یادآوری")
     file = models.FileField(
         upload_to='tasks/reminders/',
         blank=True, 
@@ -303,6 +318,8 @@ class TaskReminder(models.Model):
     def __str__(self):
         return f"یادآوری {self.task.title} - {self.created_at.strftime('%Y/%m/%d %H:%M')}"
 
+
+# ========== مدل پاسخ به فیدبک ==========
 class FeedbackReply(models.Model):
     """پاسخ به فیدبک"""
     feedback = models.ForeignKey(
@@ -332,7 +349,3 @@ class FeedbackReply(models.Model):
     
     def __str__(self):
         return f"پاسخ به {self.feedback.task.title} - {self.user.username}"
-
-
-
-

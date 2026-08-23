@@ -2427,3 +2427,80 @@ Traceback (most recent call last):
   File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\loader.py", line 19, in get_template
     raise TemplateDoesNotExist(template_name, chain=chain)
 django.template.exceptions.TemplateDoesNotExist: products/task_confirm_delete.html
+ERROR 2026-08-23 22:51:21,077 log 3180 14912 Internal Server Error: /tasks/14/delete/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 43, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 255, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 526, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\current_thread_executor.py", line 35, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 581, in thread_handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 508, in func
+    return context.run(run_child)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 506, in run_child
+    return child()
+           ^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 1004, in task_delete
+    return render(request, 'products/task_confirm_delete.html', {'task': task})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\shortcuts.py", line 27, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\loader.py", line 61, in render_to_string
+    template = get_template(template_name, using=using)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\loader.py", line 19, in get_template
+    raise TemplateDoesNotExist(template_name, chain=chain)
+django.template.exceptions.TemplateDoesNotExist: products/task_confirm_delete.html
+ERROR 2026-08-23 23:28:24,157 log 11992 22384 Internal Server Error: /tasks/2/delete/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 43, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 255, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 526, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\current_thread_executor.py", line 35, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 581, in thread_handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 508, in func
+    return context.run(run_child)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 506, in run_child
+    return child()
+           ^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 1003, in task_delete
+    task.delete()
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1326, in delete
+    raise ValueError(
+ValueError: Task object can't be deleted because its id attribute is set to None.
