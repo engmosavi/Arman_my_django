@@ -26,13 +26,10 @@ def log_activity(user, action, model_name=None, object_name=None, object_id=None
     )
 
 
-
 def create_notification(user, sender, notification_type, title, message, link=None):
-    """
-    Notification را در دیتابیس ذخیره می‌کند
-    و از طریق WebSocket برای کاربر ارسال می‌کند.
-    """
-    # 1. ذخیره در دیتابیس
+    """ایجاد اعلان جدید و ارسال از طریق WebSocket"""
+    
+    # ===== 1. ذخیره در دیتابیس =====
     notification = Notification.objects.create(
         user=user,
         sender=sender,
@@ -41,8 +38,8 @@ def create_notification(user, sender, notification_type, title, message, link=No
         message=message,
         link=link,
     )
-
-    # 2. تلاش برای ارسال از طریق WebSocket
+    
+    # ===== 2. ارسال از طریق WebSocket =====
     try:
         channel_layer = get_channel_layer()
         async_to_sync(channel_layer.group_send)(
@@ -58,9 +55,8 @@ def create_notification(user, sender, notification_type, title, message, link=No
         )
         print(f"✅ WebSocket ارسال شد به {user.username}")
     except Exception as e:
-        # اگر WebSocket کار نکرد، فقط در دیتابیس ذخیره می‌شود
         print(f"⚠️ WebSocket ارسال نشد: {e}")
-
+    
     return notification
 
 def create_and_send_notification(

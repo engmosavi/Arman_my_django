@@ -36,31 +36,28 @@ urlpatterns = [
     path('dashboard/users/<int:user_id>/delete/', views.user_delete, name='user_delete'),
     path('dashboard/users/<int:user_id>/toggle-active/', views.user_toggle_active, name='user_toggle_active'),
 
-    # ========== مدیریت لاگ‌ها (فقط سوپر یوزر) ==========
+    # مدیریت لاگ‌ها (فقط سوپر یوزر)
     path('dashboard/logs/', views.activity_log_list, name='activity_log_list'),
 
-    # ========== مدیریت وظایف ==========
+    # مدیریت وظایف
     path('tasks/', views.task_list, name='task_list'),
     path('tasks/create/', views.task_create, name='task_create'),
     path('tasks/<int:task_id>/', views.task_detail, name='task_detail'),
     path('tasks/<int:task_id>/update-status/', views.task_update_status, name='task_update_status'),
 
-    # ========== اعلان‌ها (فقط برای AJAX) ==========
+    # اعلان‌ها (فقط برای AJAX)
     path('notifications/unread/', views.get_unread_notifications, name='unread_notifications'),
 
-    # ========== خروج ==========
+    # خروج
     path('logout/', views.custom_logout, name='logout'),
 
-    path('customers/', views.customer_list, name='customer_list'),
-    path('customers/create/', views.customer_create, name='customer_create'),
-    path('customers/<int:customer_id>/edit/', views.customer_edit, name='customer_edit'),
-    path('customers/<int:customer_id>/delete/', views.customer_delete, name='customer_delete'),
+    # ===== مدیریت مشتریان (فقط مدیر و سوپر یوزر) =====
+    path('customers/', login_required(views.customer_list, login_url='/accounts/login/'), name='customer_list'),
+    path('customers/create/', login_required(views.customer_create, login_url='/accounts/login/'), name='customer_create'),
+    path('customers/<int:customer_id>/edit/', login_required(views.customer_edit, login_url='/accounts/login/'), name='customer_edit'),
+    path('customers/<int:customer_id>/delete/', login_required(views.customer_delete, login_url='/accounts/login/'), name='customer_delete'),
 
-
+    # ===== یادآوری و پاسخ به فیدبک =====
     path('tasks/<int:task_id>/reminder/', views.task_reminder, name='task_reminder'),
     path('feedback/<int:feedback_id>/reply/', views.feedback_reply, name='feedback_reply'),
-
-
-    path('tasks/<int:task_id>/chat/', views.task_chat, name='task_chat'),
-    path('tasks/<int:task_id>/chat/reminder/', views.task_reminder, name='task_reminder'),
 ]

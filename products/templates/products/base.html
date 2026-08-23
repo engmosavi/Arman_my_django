@@ -1,3 +1,6 @@
+{% load static %}
+{% load product_filters %}
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -159,73 +162,92 @@
     <div class="container-fluid">
         <div class="row">
             
-            <!-- ===== سایدبار ===== -->
-            <div class="col-md-2 sidebar d-none d-md-block">
-                <div class="text-center text-white mb-4">
-                    <i class="fas fa-microchip fa-3x"></i>
-                    <h5 class="mt-2">پنل مدیریت</h5>
-                </div>
-                <nav class="nav flex-column">
-                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
-                       href="{% url 'products:dashboard' %}">
-                        <i class="fas fa-chart-pie"></i> داشبورد
-                    </a>
-                    <a class="nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}" 
-                       href="{% url 'products:category_list' %}">
-                        <i class="fas fa-tags"></i> دسته‌بندی‌ها
-                    </a>
-                    <a class="nav-link {% if 'attribute' in request.resolver_match.url_name %}active{% endif %}" 
-                       href="{% url 'products:attribute_list' %}">
-                        <i class="fas fa-list"></i> ویژگی‌ها
-                    </a>
-                    <a class="nav-link {% if request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_edit' %}active{% endif %}" 
-                       href="/dashboard/products/create/?category=1">
-                        <i class="fas fa-plus-circle"></i> محصول جدید
-                    </a>
-                    <a class="nav-link {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" 
-                       href="{% url 'products:product_list' %}">
-                        <i class="fas fa-store"></i> فروشگاه
-                    </a>
-                    <hr class="border-secondary">
-                    {% if request.user.is_superuser %}
-                    <a class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}" 
-                       href="{% url 'products:user_list' %}">
-                        <i class="fas fa-users-cog"></i> مدیریت کاربران
-                    </a>
-                    {% endif %}
-                    <a class="nav-link {% if 'task' in request.resolver_match.url_name %}active{% endif %}" 
-                       href="{% url 'products:task_list' %}">
-                        <i class="fas fa-tasks"></i> وظایف
-                    </a>
-
-                                        <!-- مشتریان -->
-                    <a class="nav-link {% if 'customer' in request.resolver_match.url_name %}active{% endif %}" 
-                    href="{% url 'products:customer_list' %}">
-                        <i class="fas fa-building"></i> مشتریان
-                    </a>
-
-
-
-                    <a class="nav-link" href="#" onclick="return false;" id="notification-bell">
-                        <i class="fas fa-bell"></i> اعلان‌ها
-                        <span class="badge bg-danger rounded-pill ms-1 notification-badge" id="unread-badge">0</span>
-                    </a>
-                    {% if request.user.is_superuser %}
-                    <a class="nav-link {% if 'log' in request.resolver_match.url_name %}active{% endif %}" 
-                       href="{% url 'products:activity_log_list' %}">
-                        <i class="fas fa-history"></i> گزارش فعالیت‌ها
-                    </a>
-                    {% endif %}
-                    <hr class="border-secondary">
-                    <a class="nav-link text-danger" href="{% url 'products:logout' %}">
-                        <i class="fas fa-sign-out-alt"></i> خروج
-                    </a>
-                    <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
-                        {% csrf_token %}
-                    </form>
-                </nav>
+         <!-- سایدبار -->
+        <div class="col-md-2 sidebar d-none d-md-block">
+            <div class="text-center text-white mb-4">
+                <i class="fas fa-microchip fa-3x"></i>
+                <h5 class="mt-2">پنل مدیریت</h5>
             </div>
-            
+            <nav class="nav flex-column">
+                <!-- داشبورد -->
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+                href="{% url 'products:dashboard' %}">
+                    <i class="fas fa-chart-pie"></i> داشبورد
+                </a>
+                
+                <!-- دسته‌بندی‌ها -->
+                <a class="nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}" 
+                href="{% url 'products:category_list' %}">
+                    <i class="fas fa-tags"></i> دسته‌بندی‌ها
+                </a>
+                
+                <!-- ویژگی‌ها -->
+                <a class="nav-link {% if 'attribute' in request.resolver_match.url_name %}active{% endif %}" 
+                href="{% url 'products:attribute_list' %}">
+                    <i class="fas fa-list"></i> ویژگی‌ها
+                </a>
+                
+                <!-- محصول جدید -->
+                <a class="nav-link {% if request.resolver_match.url_name == 'product_create' or request.resolver_match.url_name == 'product_edit' %}active{% endif %}" 
+                href="/dashboard/products/create/?category=1">
+                    <i class="fas fa-plus-circle"></i> محصول جدید
+                </a>
+                
+                <!-- فروشگاه -->
+                <a class="nav-link {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" 
+                href="{% url 'products:product_list' %}">
+                    <i class="fas fa-store"></i> فروشگاه
+                </a>
+                
+                <hr class="border-secondary">
+                
+                <!-- مدیریت کاربران (فقط سوپر یوزر) -->
+                {% if request.user.is_superuser %}
+                <a class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}" 
+                href="{% url 'products:user_list' %}">
+                    <i class="fas fa-users-cog"></i> مدیریت کاربران
+                </a>
+                {% endif %}
+                
+                <!-- وظایف -->
+                <a class="nav-link {% if 'task' in request.resolver_match.url_name %}active{% endif %}" 
+                href="{% url 'products:task_list' %}">
+                    <i class="fas fa-tasks"></i> وظایف
+                </a>
+                
+                <!-- مشتریان (فقط مدیر و سوپر یوزر) -->
+                {% if request.user.is_superuser or request.user|user_in_group:'مدیر' %}
+                <a class="nav-link {% if 'customer' in request.resolver_match.url_name %}active{% endif %}" 
+                href="{% url 'products:customer_list' %}">
+                    <i class="fas fa-building"></i> مشتریان
+                </a>
+                {% endif %}
+                
+                <!-- اعلان‌ها -->
+                <a class="nav-link" href="#" onclick="return false;" id="notification-bell">
+                    <i class="fas fa-bell"></i> اعلان‌ها
+                    <span class="badge bg-danger rounded-pill ms-1 notification-badge" id="unread-badge">0</span>
+                </a>
+                
+                <!-- گزارش فعالیت‌ها (فقط سوپر یوزر) -->
+                {% if request.user.is_superuser %}
+                <a class="nav-link {% if 'log' in request.resolver_match.url_name %}active{% endif %}" 
+                href="{% url 'products:activity_log_list' %}">
+                    <i class="fas fa-history"></i> گزارش فعالیت‌ها
+                </a>
+                {% endif %}
+                
+                <hr class="border-secondary">
+                
+                <!-- خروج -->
+                <a class="nav-link text-danger" href="{% url 'products:logout' %}">
+                    <i class="fas fa-sign-out-alt"></i> خروج
+                </a>
+                <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
+                    {% csrf_token %}
+                </form>
+            </nav>
+        </div>
             <!-- ===== محتوای اصلی ===== -->
             <div class="col-md-10 content">
                 {% if messages %}
@@ -240,9 +262,6 @@
             </div>
         </div>
     </div>
-    {% if notif.notification_type == 'feedback_reply' %}
-        <span class="badge bg-purple">پاسخ به فیدبک</span>
-    {% endif %}
 
     <!-- ===== Bootstrap JS ===== -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -251,148 +270,143 @@
     <!-- WebSocket + Toast برای اعلان‌های لحظه‌ای -->
     <!-- ============================================================ -->
     <script>
-        (function() {
-            'use strict';
-            
-            console.log('🚀 سیستم اعلان‌ها راه‌اندازی شد!');
-            
-            var socket = null;
-            var reconnectInterval = 3000;
-            
-            // ===== اتصال به WebSocket =====
-            function connectWebSocket() {
-                try {
-                    var protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
-                    var wsUrl = protocol + window.location.host + '/ws/notifications/';
-                    
-                    console.log('🔄 اتصال به WebSocket:', wsUrl);
-                    
-                    socket = new WebSocket(wsUrl);
-                    
-                    socket.onopen = function() {
-                        console.log('✅ WebSocket متصل شد');
-                    };
-                    
-                    socket.onmessage = function(event) {
-                        try {
-                            var data = JSON.parse(event.data);
-                            console.log('📩 پیام WebSocket:', data);
-                            
-                            if (data.type === 'notification') {
-                                showToast(data.title, data.message, data.link);
-                            }
-                        } catch (e) {
-                            console.warn('خطا در پردازش پیام:', e);
+    (function() {
+        'use strict';
+        
+        console.log('🚀 سیستم اعلان‌ها راه‌اندازی شد!');
+        
+        var socket = null;
+        var reconnectInterval = 3000;
+        
+        function connectWebSocket() {
+            try {
+                var protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+                var wsUrl = protocol + window.location.host + '/ws/notifications/';
+                
+                console.log('🔄 اتصال به WebSocket:', wsUrl);
+                
+                socket = new WebSocket(wsUrl);
+                
+                socket.onopen = function() {
+                    console.log('✅ WebSocket متصل شد');
+                };
+                
+                socket.onmessage = function(event) {
+                    try {
+                        var data = JSON.parse(event.data);
+                        console.log('📩 پیام WebSocket:', data);
+                        
+                        if (data.type === 'notification') {
+                            showToast(data.title, data.message, data.link);
                         }
-                    };
-                    
-                    socket.onclose = function(event) {
-                        console.warn('❌ WebSocket قطع شد:', event.code);
-                        socket = null;
-                        setTimeout(connectWebSocket, reconnectInterval);
-                    };
-                    
-                    socket.onerror = function(error) {
-                        console.error('❌ خطای WebSocket:', error);
-                        socket.close();
-                    };
-                    
-                } catch (e) {
-                    console.warn('❌ خطا در اتصال WebSocket:', e);
-                    setTimeout(connectWebSocket, reconnectInterval);
-                }
-            }
-            
-            // ===== نمایش Toast =====
-            function showToast(title, message, link) {
-                var container = document.getElementById('toast-container');
-                if (!container) {
-                    console.warn('Toast container not found!');
-                    return;
-                }
-                
-                console.log('🔔 نمایش اعلان:', title, message);
-                
-                var toast = document.createElement('div');
-                toast.className = 'toast align-items-center text-white bg-primary border-0 show';
-                toast.role = 'alert';
-                
-                var linkHtml = link ? '<br><a href="' + link + '" class="text-white text-decoration-underline">🔗 مشاهده</a>' : '';
-                
-                toast.innerHTML = `
-                    <div class="d-flex">
-                        <div class="toast-body">
-                            <strong>${title}</strong><br>
-                            <small>${message}</small>
-                            ${linkHtml}
-                        </div>
-                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-                    </div>
-                `;
-                
-                if (link) {
-                    toast.style.cursor = 'pointer';
-                    toast.addEventListener('click', function(e) {
-                        if (e.target.tagName !== 'BUTTON') {
-                            window.location.href = link;
-                        }
-                    });
-                }
-                
-                container.appendChild(toast);
-                
-                setTimeout(function() {
-                    toast.classList.remove('show');
-                    setTimeout(function() {
-                        if (toast.parentNode) toast.parentNode.removeChild(toast);
-                    }, 300);
-                }, 8000);
-            }
-            
-            // ===== به‌روزرسانی Badge =====
-            function updateBadgeFromServer() {
-                fetch('/notifications/unread/', {
-                    method: 'GET',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    credentials: 'same-origin'
-                })
-                .then(function(res) { return res.json(); })
-                .then(function(data) {
-                    var badge = document.getElementById('unread-badge');
-                    if (badge) {
-                        badge.textContent = data.unread_count;
-                        badge.style.display = data.unread_count > 0 ? 'inline' : 'none';
+                    } catch (e) {
+                        console.warn('خطا در پردازش پیام:', e);
                     }
-                })
-                .catch(function(e) { console.warn('Error updating badge:', e); });
+                };
+                
+                socket.onclose = function(event) {
+                    console.warn('❌ WebSocket قطع شد:', event.code);
+                    socket = null;
+                    setTimeout(connectWebSocket, reconnectInterval);
+                };
+                
+                socket.onerror = function(error) {
+                    console.error('❌ خطای WebSocket:', error);
+                    socket.close();
+                };
+                
+            } catch (e) {
+                console.warn('❌ خطا در اتصال WebSocket:', e);
+                setTimeout(connectWebSocket, reconnectInterval);
+            }
+        }
+        
+        function showToast(title, message, link) {
+            var container = document.getElementById('toast-container');
+            if (!container) {
+                console.warn('Toast container not found!');
+                return;
             }
             
-            // ===== راه‌اندازی =====
-            document.addEventListener('DOMContentLoaded', function() {
-                console.log('📄 DOM loaded, connecting WebSocket...');
-                connectWebSocket();
-                setTimeout(updateBadgeFromServer, 1000);
-                setInterval(updateBadgeFromServer, 30000);
-            });
+            console.log('🔔 نمایش اعلان:', title, message);
             
-            // توابع global
-            window.showToast = showToast;
-            window.updateBadgeFromServer = updateBadgeFromServer;
+            var toast = document.createElement('div');
+            toast.className = 'toast align-items-center text-white bg-primary border-0 show';
+            toast.role = 'alert';
             
-        })();
+            var linkHtml = link ? '<br><a href="' + link + '" class="text-white text-decoration-underline fw-bold">🔗 مشاهده</a>' : '';
+            
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <strong>${title}</strong><br>
+                        <small>${message}</small>
+                        ${linkHtml}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            
+            if (link) {
+                toast.style.cursor = 'pointer';
+                toast.addEventListener('click', function(e) {
+                    if (e.target.tagName !== 'BUTTON') {
+                        window.location.href = link;
+                    }
+                });
+            }
+            
+            container.appendChild(toast);
+            
+            setTimeout(function() {
+                toast.classList.remove('show');
+                setTimeout(function() {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 300);
+            }, 8000);
+        }
+        
+        function updateBadgeFromServer() {
+            fetch('/notifications/unread/', {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin'
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                var badge = document.getElementById('unread-badge');
+                if (badge) {
+                    badge.textContent = data.unread_count;
+                    badge.style.display = data.unread_count > 0 ? 'inline' : 'none';
+                }
+            })
+            .catch(function(e) { console.warn('Error updating badge:', e); });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📄 DOM loaded, connecting WebSocket...');
+            connectWebSocket();
+            setTimeout(updateBadgeFromServer, 1000);
+            setInterval(updateBadgeFromServer, 30000);
+        });
+        
+        window.showToast = showToast;
+        window.updateBadgeFromServer = updateBadgeFromServer;
+        
+    })();
     </script>
 
     <!-- ===== نمایش پیام‌های Django با Toast ===== -->
     {% if messages %}
     <script>
-        (function() {
-            {% for message in messages %}
-                window.showToast(
-                    '{% if message.tags == "success" %}✅ موفق{% elif message.tags == "error" %}❌ خطا{% elif message.tags == "warning" %}⚠️ هشدار{% else %}ℹ️ اطلاع{% endif %}',
-                    '{{ message|escapejs }}'
-                );
-            {% endfor %}
-        })();
+    (function() {
+        {% for message in messages %}
+            window.showToast(
+                '{% if message.tags == "success" %}✅ موفق{% elif message.tags == "error" %}❌ خطا{% elif message.tags == "warning" %}⚠️ هشدار{% else %}ℹ️ اطلاع{% endif %}',
+                '{{ message|escapejs }}'
+            );
+        {% endfor %}
+    })();
     </script>
     {% endif %}
 

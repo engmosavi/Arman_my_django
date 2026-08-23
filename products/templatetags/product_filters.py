@@ -1,5 +1,6 @@
 from django import template
 from django.utils.safestring import SafeString
+from django.contrib.auth.models import Group
 
 register = template.Library()
 
@@ -34,3 +35,10 @@ def trim(value):
     if value:
         return value.strip()
     return value
+
+@register.filter
+def user_in_group(user, group_name):
+    """بررسی اینکه کاربر در گروه خاصی هست یا نه"""
+    if user.is_superuser:
+        return True
+    return user.groups.filter(name=group_name).exists()

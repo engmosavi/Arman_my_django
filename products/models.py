@@ -204,6 +204,8 @@ class Task(models.Model):
     is_viewed = models.BooleanField(default=False, verbose_name="دیده شده")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    has_new_feedback = models.BooleanField(default=False, verbose_name="فیدبک جدید دارد")
+    has_new_reply = models.BooleanField(default=False, verbose_name="پاسخ جدید دارد")
     
     class Meta:
         verbose_name = "وظیفه"
@@ -335,27 +337,3 @@ class FeedbackReply(models.Model):
 
 
 
-class ChatMessage(models.Model):
-    """مدل واحد برای همه پیام‌های چت"""
-    MESSAGE_TYPES = [
-        ('feedback', 'فیدبک'),
-        ('reply', 'پاسخ به فیدبک'),
-        ('reminder', 'یادآوری'),
-        ('status_change', 'تغییر وضعیت'),
-    ]
-    
-    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='chat_messages')
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
-    message_type = models.CharField(max_length=20, choices=MESSAGE_TYPES)
-    text = models.TextField(verbose_name="متن پیام")
-    file = models.FileField(upload_to='chat/files/', blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    
-    # برای پاسخ به فیدبک
-    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='replies')
-    
-    class Meta:
-        ordering = ['created_at']
-    
-    def __str__(self):
-        return f"{self.user.username}: {self.text[:30]}..."

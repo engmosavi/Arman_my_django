@@ -3,12 +3,14 @@ from django.contrib import messages  # ← این خط مهم است
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User, Group
 from django.db.models import Q
-from .models import Product, Category, Attribute, Task, TaskFeedback, Notification, Customer, TaskReminder, ChatMessage ,FeedbackReply
+from .models import Product, Category, Attribute, Task, TaskFeedback, Notification, Customer, TaskReminder ,FeedbackReply
 from .utils import log_activity, create_notification
 from django.db import connection
 from django.utils import timezone
 from django.http import JsonResponse
 from django.contrib.auth import logout
+from collections import defaultdict
+
 
 # ============================================================
 # توابع کمکی برای بررسی دسترسی
@@ -768,23 +770,35 @@ def activity_log_list(request):
 @login_required(login_url='/accounts/login/')
 def task_list(request):
     user = request.user
-    customer_filter = request.GET.get('customer')  # ← اضافه کنید
     
     if user.is_superuser or user_in_group(user, 'مدیر'):
         tasks = Task.objects.all().select_related('assigned_to', 'assigned_by', 'customer')
-        if customer_filter:
-            tasks = tasks.filter(customer_id=customer_filter)
     else:
         tasks = Task.objects.filter(assigned_to=user).select_related('assigned_by', 'customer')
-        if customer_filter:
-            tasks = tasks.filter(customer_id=customer_filter)
     
-    customers = Customer.objects.all()  # ← برای فیلتر
+    # ===== گروه‌بندی بر اساس نام مشتری =====
+    grouped_tasks = {}
+    for task in tasks:
+        if task.customer:
+            key = task.customer.name
+        else:
+            key = 'بدون مشتری'
+        
+        if key not in grouped_tasks:
+            grouped_tasks[key] = []
+        grouped_tasks[key].append(task)
+    
+    customer_groups = []
+    for key, task_list in grouped_tasks.items():
+        customer_groups.append({
+            'name': key,
+            'tasks': task_list,
+            'count': len(task_list)
+        })
     
     context = {
-        'tasks': tasks,
+        'customer_groups': customer_groups,
         'is_manager': user.is_superuser or user_in_group(user, 'مدیر'),
-        'customers': customers,  # ← اضافه کنید
     }
     return render(request, 'products/task_list.html', context)
 
@@ -860,26 +874,37 @@ def task_create(request):
 def task_detail(request, task_id):
     task = get_object_or_404(Task, id=task_id)
     user = request.user
-    if request.GET.get('mark_read') == 'true':
-        Notification.objects.filter(
-            user=user,
-            link__contains=f'/tasks/{task.id}/',
-            is_read=False
-        ).update(is_read=True)
+    
+    # ===== بررسی دسترسی =====
     if not (user.is_superuser or user_in_group(user, 'مدیر') or task.assigned_to == user):
         messages.error(request, 'شما دسترسی به این وظیفه را ندارید!')
         return redirect('products:task_list')
-
+    
+    # ===== اگر کارشناس است، نشانگر پاسخ جدید را پاک کن =====
+    if task.assigned_to == user:
+        if task.has_new_reply:
+            task.has_new_reply = False
+            task.save()
+    
+    # ===== اگر مدیر است، نشانگر فیدبک جدید را پاک کن =====
+    if user.is_superuser or user_in_group(user, 'مدیر'):
+        if task.has_new_feedback:
+            task.has_new_feedback = False
+            task.save()
+    
+    # ===== نشانه‌گذاری Task به عنوان دیده شده =====
     if task.assigned_to == user or user.is_superuser or user_in_group(user, 'مدیر'):
         if not task.is_viewed:
             task.is_viewed = True
             task.save()
+    
+    # ===== نشانه‌گذاری اعلان‌ها به عنوان خوانده شده =====
     Notification.objects.filter(
         user=user,
         link__contains=f'/tasks/{task.id}/',
         is_read=False
     ).update(is_read=True)
-
+    
     feedbacks = task.feedbacks.all().select_related('user')
     
     if request.method == 'POST':
@@ -899,18 +924,26 @@ def task_detail(request, task_id):
                 task.status = status
                 task.save()
             
-            # ===== ایجاد اعلان برای مدیر =====
+            # ===== اگر کارشناس فیدبک داده، علامت بگذار =====
+            if user == task.assigned_to:
+                task.has_new_feedback = True
+                task.save()
+            
+            # ===== ایجاد اعلان برای مدیر با عنوان Task =====
             if user == task.assigned_to:
                 create_notification(
                     user=task.assigned_by,
                     sender=user,
                     notification_type='task_feedback',
-                    title=f'فیدبک جدید برای "{task.title}"',
-                    message=f'کارشناس {user.get_full_name()} برای وظیفه "{task.title}" فیدبک ارسال کرد.',
+                    title=f'💬 فیدبک جدید در Task: "{task.title}"',
+                    message=f'کارشناس {user.get_full_name()} برای Task "{task.title}" فیدبک ارسال کرد: {description[:50]}...',
                     link=f'/tasks/{task.id}/'
                 )
             
             messages.success(request, 'فیدبک شما با موفقیت ارسال شد!')
+            return redirect('products:task_detail', task_id=task.id)
+        else:
+            messages.error(request, 'لطفاً متن فیدبک را وارد کنید!')
             return redirect('products:task_detail', task_id=task.id)
     
     context = {
@@ -920,6 +953,8 @@ def task_detail(request, task_id):
         'is_expert': user == task.assigned_to,
     }
     return render(request, 'products/task_detail.html', context)
+
+
 
 @login_required(login_url='/accounts/login/')
 def task_update_status(request, task_id):
@@ -995,7 +1030,6 @@ def task_reminder(request, task_id):
 
 
 
-
 @login_required(login_url='/accounts/login/')
 def feedback_reply(request, feedback_id):
     """پاسخ به فیدبک (فقط مدیر)"""
@@ -1022,13 +1056,17 @@ def feedback_reply(request, feedback_id):
             file=file
         )
         
-        # ===== ایجاد اعلان برای کارشناس =====
+        # ===== علامت‌گذاری برای کارشناس =====
+        task.has_new_reply = True
+        task.save()
+        
+        # ===== ایجاد اعلان برای کارشناس با عنوان Task =====
         create_notification(
-            user=feedback.user,  # کارشناسی که فیدبک داده
+            user=feedback.user,
             sender=request.user,
             notification_type='feedback_reply',
-            title=f'💬 پاسخ به فیدبک شما',
-            message=f'مدیر {request.user.get_full_name()} به فیدبک شما در Task "{task.title}" پاسخ داد.',
+            title=f'💬 پاسخ مدیر به فیدبک شما در Task: "{task.title}"',
+            message=f'مدیر {request.user.get_full_name()} به فیدبک شما پاسخ داد: {description[:50]}...',
             link=f'/tasks/{task.id}/'
         )
         
@@ -1049,84 +1087,6 @@ def feedback_reply(request, feedback_id):
     return redirect('products:task_detail', task_id=task.id)
 
 
-
-@login_required(login_url='/accounts/login/')
-def task_chat(request, task_id):
-    """صفحه چت Task"""
-    task = get_object_or_404(Task, id=task_id)
-    user = request.user
-    
-    # بررسی دسترسی
-    if not (user.is_superuser or user_in_group(user, 'مدیر') or task.assigned_to == user):
-        messages.error(request, 'شما دسترسی به این وظیفه را ندارید!')
-        return redirect('products:task_list')
-    
-    # نشانه‌گذاری به عنوان دیده شده
-    if task.assigned_to == user and not task.is_viewed:
-        task.is_viewed = True
-        task.save()
-    
-    # دریافت پیام‌های چت
-    chat_messages = task.chat_messages.all()
-    
-    if request.method == 'POST':
-        text = request.POST.get('text', '').strip()
-        file = request.FILES.get('file')
-        message_type = request.POST.get('message_type', 'reply')
-        
-        if not text:
-            messages.error(request, 'لطفاً متن پیام را وارد کنید!')
-            return redirect('products:task_chat', task_id=task.id)
-        
-        # ایجاد پیام چت
-        chat_msg = ChatMessage.objects.create(
-            task=task,
-            user=user,
-            message_type=message_type,
-            text=text,
-            file=file
-        )
-        
-        # ===== ایجاد اعلان =====
-        if user.is_superuser or user_in_group(user, 'مدیر'):
-            recipient = task.assigned_to
-            notif_title = f'💬 پیام جدید در Task: {task.title}'
-            notif_type = 'task_reply'
-        else:
-            recipient = task.assigned_by
-            notif_title = f'💬 فیدبک جدید در Task: {task.title}'
-            notif_type = 'task_feedback'
-        
-        create_notification(
-            user=recipient,
-            sender=user,
-            notification_type=notif_type,
-            title=notif_title,
-            message=f'{user.get_full_name()}: {text[:50]}...',
-            link=f'/tasks/{task.id}/chat/'
-        )
-        
-        # ثبت لاگ
-        log_activity(
-            user=user,
-            action='CREATE',
-            model_name='ChatMessage',
-            object_name=task.title,
-            object_id=task.id,
-            details=f'پیام در Task "{task.title}" ارسال شد: {text[:30]}...',
-            request=request
-        )
-        
-        messages.success(request, 'پیام با موفقیت ارسال شد!')
-        return redirect('products:task_chat', task_id=task.id)
-    
-    context = {
-        'task': task,
-        'chat_messages': chat_messages,
-        'is_manager': user.is_superuser or user_in_group(user, 'مدیر'),
-        'is_expert': user == task.assigned_to,
-    }
-    return render(request, 'products/task_chat.html', context)
 
 
 
