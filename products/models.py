@@ -141,6 +141,22 @@ class Product(models.Model):
         ordering = ['-created_at']
 
 #
+class Customer(models.Model):
+    """مدل مشتری"""
+    code = models.CharField(max_length=50, blank=True, null=True, verbose_name="کد مشتری")
+    name = models.CharField(max_length=200, verbose_name="نام مشتری")
+    description = models.TextField(blank=True, verbose_name="توضیحات")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = "مشتری"
+        verbose_name_plural = "مشتریان"
+        ordering = ['name']
+    
+    def __str__(self):
+        return f"{self.name} ({self.code})" if self.code else self.name
+
 
 class Task(models.Model):
     STATUS_CHOICES = [
@@ -164,6 +180,14 @@ class Task(models.Model):
         related_name='created_tasks',
         verbose_name="مدیر ایجاد کننده"
     )
+    customer = models.ForeignKey(
+        Customer, 
+        on_delete=models.SET_NULL, 
+        null=True, 
+        blank=True,
+        related_name='tasks',
+        verbose_name="مشتری مربوطه"
+    )
     file = models.FileField(
         upload_to='tasks/files/',
         blank=True, 
@@ -177,6 +201,7 @@ class Task(models.Model):
         default='pending',
         verbose_name="وضعیت"
     )
+    is_viewed = models.BooleanField(default=False, verbose_name="دیده شده")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -225,6 +250,8 @@ class Notification(models.Model):
         ('task_new', 'وظیفه جدید'),
         ('task_feedback', 'فیدبک جدید'),
         ('task_status', 'تغییر وضعیت'),
+        ('feedback_reply', 'پاسخ به فیدبک'),  # ← این خط را اضافه کنید
+
     ]
     
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
@@ -241,3 +268,94 @@ class Notification(models.Model):
     
     def __str__(self):
         return f"{self.title} - {self.user.username}"
+
+
+class TaskReminder(models.Model):
+    """یادآوری/پیگیری مجدد برای Task"""
+    task = models.ForeignKey(
+        Task, 
+        on_delete=models.CASCADE, 
+        related_name='reminders',
+        verbose_name="وظیفه"
+    )
+    sent_by = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE,
+        related_name='sent_reminders',
+        verbose_name="ارسال‌کننده"
+    )
+    message = models.TextField(verbose_name="پیام یادآوری")
+    file = models.FileField(
+        upload_to='tasks/reminders/',
+        blank=True, 
+        null=True,
+        verbose_name="فایل ضمیمه"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = "یادآوری"
+        verbose_name_plural = "یادآوری‌ها"
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"یادآوری {self.task.title} - {self.created_at.strftime('%Y/%m/%d %H:%M')}"
+
+
+class FeedbackReply(models.Model):
+    """پاسخ به فیدبک"""
+    feedback = models.ForeignKey(
+        TaskFeedback, 
+        on_delete=models.CASCADE, 
+        related_name='replies',
+        verbose_name="فیدبک"
+    )
+    user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE,
+        verbose_name="ارسال‌کننده"
+    )
+    description = models.TextField(verbose_name="متن پاسخ")
+    file = models.FileField(
+        upload_to='tasks/replies/',
+        blank=True, 
+        null=True,
+        verbose_name="فایل ضمیمه"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = "پاسخ به فیدبک"
+        verbose_name_plural = "پاسخ‌های فیدبک"
+        ordering = ['created_at']
+    
+    def __str__(self):
+        return f"پاسخ به {self.feedback.task.title} - {self.user.username}"
+
+
+
+
+class ChatMessage(models.Model):
+    """مدل واحد برای همه پیام‌های چت"""
+    MESSAGE_TYPES = [
+        ('feedback', 'فیدبک'),
+        ('reply', 'پاسخ به فیدبک'),
+        ('reminder', 'یادآوری'),
+        ('status_change', 'تغییر وضعیت'),
+    ]
+    
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='chat_messages')
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    message_type = models.CharField(max_length=20, choices=MESSAGE_TYPES)
+    text = models.TextField(verbose_name="متن پیام")
+    file = models.FileField(upload_to='chat/files/', blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    # برای پاسخ به فیدبک
+    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='replies')
+    
+    class Meta:
+        ordering = ['created_at']
+    
+    def __str__(self):
+        return f"{self.user.username}: {self.text[:30]}..."

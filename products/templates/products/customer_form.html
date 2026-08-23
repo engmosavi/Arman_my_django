@@ -1,0 +1,50 @@
+{% extends 'products/base.html' %}
+
+{% block title %}{% if customer %}ویرایش{% else %}ایجاد{% endif %} مشتری{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-building text-primary"></i>
+                    {% if customer %}ویرایش{% else %}ایجاد{% endif %} مشتری
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="code" class="form-label">کد مشتری</label>
+                        <input type="text" name="code" id="code" class="form-control" 
+                               value="{{ customer.code|default:'' }}" placeholder="مثال: CUST-001">
+                        <div class="form-text">اختیاری</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">نام مشتری *</label>
+                        <input type="text" name="name" id="name" class="form-control" 
+                               value="{{ customer.name|default:'' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">توضیحات</label>
+                        <textarea name="description" id="description" class="form-control" rows="4">{{ customer.description|default:'' }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> {% if customer %}ذخیره تغییرات{% else %}ایجاد مشتری{% endif %}
+                        </button>
+                        <a href="{% url 'products:customer_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

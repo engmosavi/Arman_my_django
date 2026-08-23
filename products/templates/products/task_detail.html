@@ -5,59 +5,69 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2><i class="fas fa-tasks text-primary"></i> {{ task.title }}</h2>
-    <a href="{% url 'products:task_list' %}" class="btn btn-secondary">
-        <i class="fas fa-arrow-left"></i> بازگشت
-    </a>
+    <div>
+        <a href="{% url 'products:task_chat' task.id %}" class="btn btn-success">
+            <i class="fas fa-comments"></i> چت
+        </a>
+        <a href="{% url 'products:task_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> بازگشت
+        </a>
+    </div>
 </div>
 
 <div class="row">
-    <!-- اطلاعات وظیفه -->
+    <!-- ===== ستون اصلی: اطلاعات Task ===== -->
     <div class="col-md-8">
+        <!-- کارت اطلاعات اصلی -->
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span class="fw-bold">اطلاعات وظیفه</span>
-                <span class="badge {% if task.status == 'done' %}bg-success{% elif task.status == 'in_progress' %}bg-warning{% elif task.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
+                <span class="fw-bold"><i class="fas fa-info-circle"></i> اطلاعات وظیفه</span>
+                <span class="badge {% if task.status == 'done' %}bg-success{% elif task.status == 'in_progress' %}bg-warning{% elif task.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %} fs-6">
                     {{ task.get_status_display }}
                 </span>
             </div>
             <div class="card-body">
-                <p><strong>توضیحات:</strong></p>
-                <p class="text-muted">{{ task.description|linebreaks }}</p>
-                
-                <div class="row mt-3">
+                <div class="row">
                     <div class="col-md-6">
                         <p><strong><i class="fas fa-user"></i> کارشناس:</strong> 
                             {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
                         </p>
-                        <p><strong><i class="fas fa-user-cog"></i> ایجادکننده:</strong> 
+                        <p><strong><i class="fas fa-user-cog"></i> مدیر:</strong> 
                             {{ task.assigned_by.get_full_name|default:task.assigned_by.username }}
                         </p>
+                        {% if task.customer %}
+                        <p><strong><i class="fas fa-building"></i> مشتری:</strong> 
+                            {{ task.customer.name }}
+                        </p>
+                        {% endif %}
                     </div>
                     <div class="col-md-6">
-                        <p><strong><i class="fas fa-calendar"></i> مهلت انجام:</strong> 
+                        <p><strong><i class="fas fa-calendar"></i> مهلت:</strong> 
                             {{ task.deadline|date:"Y/m/d H:i" }}
                         </p>
                         <p><strong><i class="fas fa-clock"></i> ایجاد:</strong> 
                             {{ task.created_at|date:"Y/m/d H:i" }}
                         </p>
+                        {% if task.file %}
+                        <p><strong><i class="fas fa-paperclip"></i> فایل:</strong> 
+                            <a href="{{ task.file.url }}" target="_blank" class="btn btn-sm btn-primary">
+                                <i class="fas fa-download"></i> دانلود
+                            </a>
+                        </p>
+                        {% endif %}
                     </div>
                 </div>
-                
-                {% if task.file %}
                 <div class="mt-3">
-                    <strong><i class="fas fa-paperclip"></i> فایل ضمیمه:</strong>
-                    <a href="{{ task.file.url }}" target="_blank" class="btn btn-sm btn-primary">
-                        <i class="fas fa-download"></i> دانلود فایل
-                    </a>
+                    <h6><i class="fas fa-align-left"></i> توضیحات:</h6>
+                    <p class="text-muted">{{ task.description|linebreaks }}</p>
                 </div>
-                {% endif %}
             </div>
         </div>
-        
-        <!-- فیدبک‌ها -->
-        <div class="card">
-            <div class="card-header">
-                <span class="fw-bold">فیدبک‌ها</span>
+
+        <!-- ===== فیدبک‌ها با امکان پاسخ ===== -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <span class="fw-bold"><i class="fas fa-comments"></i> فیدبک‌ها</span>
             </div>
             <div class="card-body">
                 {% if feedbacks %}
@@ -73,6 +83,62 @@
                             <i class="fas fa-paperclip"></i> فایل ضمیمه
                         </a>
                         {% endif %}
+                        
+                        <!-- ===== پاسخ‌های این فیدبک ===== -->
+                        {% if feedback.replies.all %}
+                            <div class="mt-2 me-3">
+                                {% for reply in feedback.replies.all %}
+                                <div class="bg-light p-2 rounded-3 mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <strong class="text-primary">{{ reply.user.get_full_name|default:reply.user.username }}</strong>
+                                        <small class="text-muted">{{ reply.created_at|date:"Y/m/d H:i" }}</small>
+                                    </div>
+                                    <p class="mt-1 mb-1">{{ reply.description }}</p>
+                                    {% if reply.file %}
+                                    <a href="{{ reply.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-paperclip"></i> فایل
+                                    </a>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- ===== دکمه پاسخ (فقط مدیر) ===== -->
+                        {% if is_manager %}
+                        <button class="btn btn-sm btn-primary mt-2" type="button" 
+                                data-bs-toggle="collapse" 
+                                data-bs-target="#replyForm{{ feedback.id }}">
+                            <i class="fas fa-reply"></i> پاسخ
+                        </button>
+                        
+                        <!-- ===== فرم پاسخ (مخفی) ===== -->
+                        <div class="collapse mt-2" id="replyForm{{ feedback.id }}">
+                            <div class="card card-body bg-light">
+                                <form method="post" action="{% url 'products:feedback_reply' feedback.id %}" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <div class="mb-2">
+                                        <label for="reply_desc_{{ feedback.id }}" class="form-label">متن پاسخ *</label>
+                                        <textarea name="description" id="reply_desc_{{ feedback.id }}" 
+                                                class="form-control" rows="2" required></textarea>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label for="reply_file_{{ feedback.id }}" class="form-label">فایل (اختیاری)</label>
+                                        <input type="file" name="file" id="reply_file_{{ feedback.id }}" 
+                                            class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-paper-plane"></i> ارسال پاسخ
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" 
+                                            data-bs-toggle="collapse" 
+                                            data-bs-target="#replyForm{{ feedback.id }}">
+                                        انصراف
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endif %}
                     </div>
                     {% endfor %}
                 {% else %}
@@ -81,14 +147,14 @@
             </div>
         </div>
     </div>
-    
-    <!-- بخش عملیات -->
+
+    <!-- ===== ستون عملیات ===== -->
     <div class="col-md-4">
-        <!-- ارسال فیدبک (فقط کارشناس مسئول) -->
+        <!-- ===== ارسال فیدبک (کارشناس) ===== -->
         {% if is_expert %}
-        <div class="card mb-4">
-            <div class="card-header bg-primary text-white">
-                <span class="fw-bold">ارسال فیدبک</span>
+        <div class="card mb-4 border-success">
+            <div class="card-header bg-success text-white">
+                <span class="fw-bold"><i class="fas fa-paper-plane"></i> ارسال فیدبک</span>
             </div>
             <div class="card-body">
                 <form method="post" enctype="multipart/form-data">
@@ -99,7 +165,7 @@
                                   class="form-control" rows="3" required></textarea>
                     </div>
                     <div class="mb-3">
-                        <label for="feedback_file" class="form-label">فایل ضمیمه (اختیاری)</label>
+                        <label for="feedback_file" class="form-label">فایل (اختیاری)</label>
                         <input type="file" name="feedback_file" id="feedback_file" 
                                class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                     </div>
@@ -114,19 +180,46 @@
                             </option>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">
+                    <button type="submit" class="btn btn-success w-100">
                         <i class="fas fa-paper-plane"></i> ارسال فیدبک
                     </button>
                 </form>
             </div>
         </div>
         {% endif %}
-        
-        <!-- تغییر وضعیت (فقط مدیر) -->
+
+        <!-- ===== پیگیری مجدد (مدیر) ===== -->
         {% if is_manager %}
-        <div class="card">
+        <div class="card mb-4 border-warning">
             <div class="card-header bg-warning">
-                <span class="fw-bold">تغییر وضعیت (مدیر)</span>
+                <span class="fw-bold"><i class="fas fa-bell"></i> پیگیری مجدد</span>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'products:task_reminder' task.id %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="reminder_message" class="form-label">پیام *</label>
+                        <textarea name="message" id="reminder_message" class="form-control" rows="3" 
+                                  placeholder="متن یادآوری را وارد کنید..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reminder_file" class="form-label">فایل (اختیاری)</label>
+                        <input type="file" name="file" id="reminder_file" 
+                               class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="fas fa-bell"></i> ارسال پیگیری مجدد
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ===== تغییر وضعیت (مدیر) ===== -->
+        {% if is_manager %}
+        <div class="card mb-4 border-secondary">
+            <div class="card-header bg-secondary text-white">
+                <span class="fw-bold"><i class="fas fa-sync"></i> تغییر وضعیت</span>
             </div>
             <div class="card-body">
                 <form method="post" action="{% url 'products:task_update_status' task.id %}">
@@ -148,8 +241,8 @@
                             </option>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-warning w-100">
-                        <i class="fas fa-sync"></i> تغییر وضعیت
+                    <button type="submit" class="btn btn-secondary w-100">
+                        <i class="fas fa-save"></i> تغییر وضعیت
                     </button>
                 </form>
             </div>

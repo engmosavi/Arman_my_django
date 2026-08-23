@@ -56,37 +56,6 @@ def log_user_logout(sender, request, user, **kwargs):
 
 # ============================================================
 # میدلور امنیتی - هدرها
-# ============================================================
-
-class SecurityHeadersMiddleware:
-    """افزودن هدرهای امنیتی به پاسخ‌ها"""
-    
-    def __init__(self, get_response):
-        self.get_response = get_response
-    
-    def __call__(self, request):
-        response = self.get_response(request)
-        
-        # جلوگیری از کلیک‌جکینگ
-        response['X-Frame-Options'] = 'DENY'
-        
-        # جلوگیری از MIME sniffing
-        response['X-Content-Type-Options'] = 'nosniff'
-        
-        # جلوگیری از XSS
-        response['X-XSS-Protection'] = '1; mode=block'
-        
-        # سیاست امنیتی محتوا (CSP)
-        response['Content-Security-Policy'] = (
-            "default-src 'self'; "
-            "script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
-            "style-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'unsafe-inline'; "
-            "img-src 'self' data:; "
-            "font-src 'self' https://cdnjs.cloudflare.com;"
-        )
-        
-        return response
-
 
 # ============================================================
 # میدلور - قفل کردن صفحات
@@ -251,26 +220,16 @@ class SecurityHeadersMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
         
-        # جلوگیری از کلیک‌جکینگ
+        # ===== هدرهای امنیتی ساده =====
         response['X-Frame-Options'] = 'DENY'
-        
-        # جلوگیری از MIME sniffing
         response['X-Content-Type-Options'] = 'nosniff'
-        
-        # جلوگیری از XSS
         response['X-XSS-Protection'] = '1; mode=block'
         
-        # سیاست امنیتی محتوا (CSP) - ساده
-        response['Content-Security-Policy'] = (
-            "default-src 'self'; "
-            "script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
-            "style-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com 'unsafe-inline'; "
-            "img-src 'self' data:; "
-            "font-src 'self' https://cdnjs.cloudflare.com;"
-        )
+        # ===== CSP را کاملاً غیرفعال کنید =====
+        # این خط را کاملاً حذف کنید یا کامنت کنید:
+        # response['Content-Security-Policy'] = ...
         
         return response
-
 
 class LoginRequiredMiddleware:
     """قفل کردن صفحات بدون لاگین"""

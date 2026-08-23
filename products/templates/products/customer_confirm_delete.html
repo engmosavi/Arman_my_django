@@ -1,0 +1,36 @@
+{% extends 'products/base.html' %}
+
+{% block title %}حذف مشتری{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> تایید حذف</h5>
+            </div>
+            <div class="card-body">
+                <p>آیا از حذف مشتری <strong>"{{ customer.name }}"</strong> مطمئن هستید؟</p>
+                {% if customer.tasks.count > 0 %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-circle"></i>
+                    این مشتری دارای {{ customer.tasks.count }} وظیفه است. با حذف آن، وظایف نیز حذف خواهند شد!
+                </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> بله، حذف کن
+                        </button>
+                        <a href="{% url 'products:customer_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> انصراف
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

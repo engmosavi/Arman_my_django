@@ -12,48 +12,139 @@
     {% endif %}
 </div>
 
-<div class="row">
-    {% if tasks %}
-        {% for task in tasks %}
-        <div class="col-md-6 col-lg-4 mb-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span class="fw-bold">{{ task.title }}</span>
-                    <span class="badge {% if task.status == 'done' %}bg-success{% elif task.status == 'in_progress' %}bg-warning{% elif task.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
-                        {{ task.get_status_display }}
-                    </span>
+<!-- ===== نمایش همه Task‌ها بر اساس مشتری ===== -->
+{% if tasks %}
+    {% regroup tasks by customer as customer_tasks %}
+    
+    {% for customer_group in customer_tasks %}
+        <!-- ===== اگر مشتری وجود دارد ===== -->
+        {% if customer_group.grouper %}
+            <div class="card mb-4 border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-building"></i> 
+                        {{ customer_group.grouper.name }}
+                        {% if customer_group.grouper.code %}
+                            <small class="text-light">({{ customer_group.grouper.code }})</small>
+                        {% endif %}
+                        <span class="badge bg-light text-primary ms-2">{{ customer_group.list|length }}</span>
+                    </h5>
                 </div>
                 <div class="card-body">
-                    <p class="card-text">{{ task.description|truncatechars:100 }}</p>
-                    <div class="small text-muted">
-                        <p><i class="fas fa-user"></i> کارشناس: {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</p>
-                        <p><i class="fas fa-calendar"></i> مهلت: {{ task.deadline|date:"Y/m/d H:i" }}</p>
-                        {% if task.file %}
-                        <p><i class="fas fa-paperclip"></i> <a href="{{ task.file.url }}" target="_blank">فایل ضمیمه</a></p>
-                        {% endif %}
+                    <div class="row">
+                        {% for task_item in customer_group.list %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100 shadow-sm {% if not task_item.is_viewed and task_item.assigned_to == request.user %}border-success border-3{% endif %}">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">
+                                        {{ task_item.title }}
+                                        {% if not task_item.is_viewed and task_item.assigned_to == request.user %}
+                                            <span class="badge bg-danger ms-1">جدید</span>
+                                        {% endif %}
+                                    </span>
+                                    <span class="badge {% if task_item.status == 'done' %}bg-success{% elif task_item.status == 'in_progress' %}bg-warning{% elif task_item.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                        {{ task_item.get_status_display }}
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text">{{ task_item.description|truncatechars:80 }}</p>
+                                    <div class="small text-muted">
+                                        <p><i class="fas fa-user"></i> کارشناس: {{ task_item.assigned_to.get_full_name|default:task_item.assigned_to.username }}</p>
+                                        <p><i class="fas fa-calendar"></i> مهلت: {{ task_item.deadline|date:"Y/m/d H:i" }}</p>
+                                        {% if task_item.file %}
+                                        <p><i class="fas fa-paperclip"></i> <a href="{{ task_item.file.url }}" target="_blank">فایل ضمیمه</a></p>
+                                        {% endif %}
+                                        {% if task_item.reminders.count > 0 %}
+                                        <p><i class="fas fa-bell text-warning"></i> پیگیری‌ها: {{ task_item.reminders.count }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'products:task_detail' task_item.id %}" class="btn btn-primary flex-grow-1">
+                                            <i class="fas fa-eye"></i> جزئیات
+                                        </a>
+                                        <a href="{% url 'products:task_chat' task_item.id %}" class="btn btn-success flex-grow-1">
+                                            <i class="fas fa-comments"></i> چت
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
                     </div>
                 </div>
-                <div class="card-footer">
-                    <a href="{% url 'products:task_detail' task.id %}" class="btn btn-primary w-100">
-                        <i class="fas fa-eye"></i> مشاهده جزئیات
-                    </a>
+            </div>
+        
+        <!-- ===== اگر مشتری وجود ندارد (None) ===== -->
+        {% else %}
+            <div class="card mb-4 border-secondary">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user"></i> بدون مشتری
+                        <span class="badge bg-light text-secondary ms-2">{{ customer_group.list|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for task_item in customer_group.list %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100 shadow-sm {% if not task_item.is_viewed and task_item.assigned_to == request.user %}border-success border-3{% endif %}">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold">
+                                        {{ task_item.title }}
+                                        {% if not task_item.is_viewed and task_item.assigned_to == request.user %}
+                                            <span class="badge bg-danger ms-1">جدید</span>
+                                        {% endif %}
+                                    </span>
+                                    <span class="badge {% if task_item.status == 'done' %}bg-success{% elif task_item.status == 'in_progress' %}bg-warning{% elif task_item.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                        {{ task_item.get_status_display }}
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text">{{ task_item.description|truncatechars:80 }}</p>
+                                    <div class="small text-muted">
+                                        <p><i class="fas fa-user"></i> کارشناس: {{ task_item.assigned_to.get_full_name|default:task_item.assigned_to.username }}</p>
+                                        <p><i class="fas fa-calendar"></i> مهلت: {{ task_item.deadline|date:"Y/m/d H:i" }}</p>
+                                        {% if task_item.file %}
+                                        <p><i class="fas fa-paperclip"></i> <a href="{{ task_item.file.url }}" target="_blank">فایل ضمیمه</a></p>
+                                        {% endif %}
+                                        {% if task_item.reminders.count > 0 %}
+                                        <p><i class="fas fa-bell text-warning"></i> پیگیری‌ها: {{ task_item.reminders.count }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'products:task_detail' task_item.id %}" class="btn btn-primary flex-grow-1">
+                                            <i class="fas fa-eye"></i> جزئیات
+                                        </a>
+                                        <a href="{% url 'products:task_chat' task_item.id %}" class="btn btn-success flex-grow-1">
+                                            <i class="fas fa-comments"></i> چت
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
-        </div>
-        {% endfor %}
-    {% else %}
-        <div class="col-12 text-center py-5">
-            <i class="fas fa-tasks fa-4x text-muted mb-3"></i>
-            <h5>هیچ وظیفه‌ای وجود ندارد!</h5>
-            {% if is_manager %}
-            <p class="text-muted">اولین وظیفه را برای کارشناسان خود ایجاد کنید.</p>
-            <a href="{% url 'products:task_create' %}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> ایجاد وظیفه
-            </a>
-            {% else %}
-            <p class="text-muted">هیچ وظیفه‌ای برای شما تعریف نشده است.</p>
-            {% endif %}
-        </div>
-    {% endif %}
-</div>
+        {% endif %}
+    {% endfor %}
+    
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-tasks fa-4x text-muted mb-3"></i>
+        <h5>هیچ وظیفه‌ای وجود ندارد!</h5>
+        {% if is_manager %}
+        <p class="text-muted">اولین وظیفه را برای کارشناسان خود ایجاد کنید.</p>
+        <a href="{% url 'products:task_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> ایجاد وظیفه
+        </a>
+        {% else %}
+        <p class="text-muted">هیچ وظیفه‌ای برای شما تعریف نشده است.</p>
+        {% endif %}
+    </div>
+{% endif %}
 {% endblock %}

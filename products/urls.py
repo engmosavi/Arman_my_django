@@ -50,4 +50,17 @@ urlpatterns = [
 
     # ========== خروج ==========
     path('logout/', views.custom_logout, name='logout'),
+
+    path('customers/', views.customer_list, name='customer_list'),
+    path('customers/create/', views.customer_create, name='customer_create'),
+    path('customers/<int:customer_id>/edit/', views.customer_edit, name='customer_edit'),
+    path('customers/<int:customer_id>/delete/', views.customer_delete, name='customer_delete'),
+
+
+    path('tasks/<int:task_id>/reminder/', views.task_reminder, name='task_reminder'),
+    path('feedback/<int:feedback_id>/reply/', views.feedback_reply, name='feedback_reply'),
+
+
+    path('tasks/<int:task_id>/chat/', views.task_chat, name='task_chat'),
+    path('tasks/<int:task_id>/chat/reminder/', views.task_reminder, name='task_reminder'),
 ]

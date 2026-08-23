@@ -1,0 +1,148 @@
+{% extends 'products/base.html' %}
+
+{% block title %}چت - {{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <!-- ===== هدر ===== -->
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0">
+                <i class="fas fa-comments"></i> {{ task.title }}
+                <span class="badge {% if task.status == 'done' %}bg-success{% elif task.status == 'in_progress' %}bg-warning{% elif task.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %} ms-2">
+                    {{ task.get_status_display }}
+                </span>
+            </h5>
+            <small class="text-light">
+                کارشناس: {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+                {% if task.customer %}
+                | مشتری: {{ task.customer.name }}
+                {% endif %}
+            </small>
+        </div>
+        <div>
+            <a href="{% url 'products:task_list' %}" class="btn btn-light btn-sm">
+                <i class="fas fa-arrow-left"></i> بازگشت
+            </a>
+        </div>
+    </div>
+    
+    <!-- ===== منطقه پیام‌ها ===== -->
+    <div class="card-body" id="chat-messages" style="height: 500px; overflow-y: auto; background: #f8f9fa;">
+        {% for msg in chat_messages %}
+            {% if msg.message_type == 'reminder' %}
+                <!-- ===== یادآوری ===== -->
+                <div class="d-flex justify-content-start mb-3">
+                    <div class="bg-warning p-3 rounded-3 shadow-sm" style="max-width: 75%;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark">
+                                <i class="fas fa-bell"></i> {{ msg.user.get_full_name|default:msg.user.username }}
+                            </span>
+                            <small class="text-dark ms-2">{{ msg.created_at|date:"H:i Y/m/d" }}</small>
+                        </div>
+                        <p class="mb-1 mt-1">{{ msg.text }}</p>
+                        {% if msg.file %}
+                        <a href="{{ msg.file.url }}" target="_blank" class="btn btn-sm btn-dark">
+                            <i class="fas fa-paperclip"></i> فایل ضمیمه
+                        </a>
+                        {% endif %}
+                        <div class="mt-1">
+                            <span class="badge bg-secondary">یادآوری</span>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- ===== پیام معمولی ===== -->
+                {% if msg.user == request.user %}
+                    <!-- پیام خودم (راست) -->
+                    <div class="d-flex justify-content-end mb-3">
+                        <div class="bg-primary text-white p-3 rounded-3 shadow-sm" style="max-width: 75%;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold">{{ msg.user.get_full_name|default:msg.user.username }}</span>
+                                <small class="text-light ms-2">{{ msg.created_at|date:"H:i Y/m/d" }}</small>
+                            </div>
+                            <p class="mb-1 mt-1">{{ msg.text }}</p>
+                            {% if msg.file %}
+                            <a href="{{ msg.file.url }}" target="_blank" class="btn btn-sm btn-light">
+                                <i class="fas fa-paperclip"></i> فایل
+                            </a>
+                            {% endif %}
+                            {% if msg.message_type == 'feedback' %}
+                            <div class="mt-1">
+                                <span class="badge bg-info">فیدبک</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- پیام دیگران (چپ) -->
+                    <div class="d-flex justify-content-start mb-3">
+                        <div class="bg-white p-3 rounded-3 shadow-sm" style="max-width: 75%;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-bold text-primary">{{ msg.user.get_full_name|default:msg.user.username }}</span>
+                                <small class="text-muted ms-2">{{ msg.created_at|date:"H:i Y/m/d" }}</small>
+                            </div>
+                            <p class="mb-1 mt-1">{{ msg.text }}</p>
+                            {% if msg.file %}
+                            <a href="{{ msg.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-paperclip"></i> فایل
+                            </a>
+                            {% endif %}
+                            {% if msg.message_type == 'feedback' %}
+                            <div class="mt-1">
+                                <span class="badge bg-info">فیدبک</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+        {% empty %}
+            <div class="text-center text-muted py-5">
+                <i class="fas fa-comment-slash fa-3x"></i>
+                <p class="mt-2">هنوز پیامی در این چت وجود ندارد.</p>
+                <p>اولین پیام را ارسال کنید!</p>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <!-- ===== بخش ارسال پیام ===== -->
+    <div class="card-footer">
+        <form method="post" enctype="multipart/form-data" class="d-flex flex-column gap-2">
+            {% csrf_token %}
+            <div class="d-flex gap-2">
+                <input type="text" name="text" class="form-control" placeholder="پیام خود را بنویسید..." required>
+                <button type="submit" class="btn btn-primary" style="white-space: nowrap;">
+                    <i class="fas fa-paper-plane"></i> ارسال
+                </button>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <input type="file" name="file" class="form-control" style="width: auto; flex: 1;" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                
+                {% if is_manager %}
+                <button type="submit" name="message_type" value="reminder" class="btn btn-warning" style="white-space: nowrap;">
+                    <i class="fas fa-bell"></i> یادآوری
+                </button>
+                {% endif %}
+                
+                {% if is_manager %}
+                <a href="{% url 'products:task_update_status' task.id %}" class="btn btn-secondary" style="white-space: nowrap;">
+                    <i class="fas fa-sync"></i> وضعیت
+                </a>
+                {% endif %}
+            </div>
+            <input type="hidden" name="message_type" value="reply" id="message_type">
+        </form>
+    </div>
+</div>
+
+<script>
+    // ===== اسکرول به پایین =====
+    document.addEventListener('DOMContentLoaded', function() {
+        var chatContainer = document.getElementById('chat-messages');
+        if (chatContainer) {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    });
+</script>
+{% endblock %}

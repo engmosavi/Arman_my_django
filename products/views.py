@@ -1,10 +1,10 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib import messages
+from django.contrib import messages  # ← این خط مهم است
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User, Group
 from django.db.models import Q
-from .models import Product, Category, Attribute, Task, TaskFeedback, Notification
-from .utils import log_activity, create_notification  # ← این خط را اصلاح کنید
+from .models import Product, Category, Attribute, Task, TaskFeedback, Notification, Customer, TaskReminder, ChatMessage ,FeedbackReply
+from .utils import log_activity, create_notification
 from django.db import connection
 from django.utils import timezone
 from django.http import JsonResponse
@@ -767,17 +767,24 @@ def activity_log_list(request):
 
 @login_required(login_url='/accounts/login/')
 def task_list(request):
-    """لیست وظایف"""
     user = request.user
+    customer_filter = request.GET.get('customer')  # ← اضافه کنید
     
     if user.is_superuser or user_in_group(user, 'مدیر'):
-        tasks = Task.objects.all().select_related('assigned_to', 'assigned_by')
+        tasks = Task.objects.all().select_related('assigned_to', 'assigned_by', 'customer')
+        if customer_filter:
+            tasks = tasks.filter(customer_id=customer_filter)
     else:
-        tasks = Task.objects.filter(assigned_to=user).select_related('assigned_by')
+        tasks = Task.objects.filter(assigned_to=user).select_related('assigned_by', 'customer')
+        if customer_filter:
+            tasks = tasks.filter(customer_id=customer_filter)
+    
+    customers = Customer.objects.all()  # ← برای فیلتر
     
     context = {
         'tasks': tasks,
         'is_manager': user.is_superuser or user_in_group(user, 'مدیر'),
+        'customers': customers,  # ← اضافه کنید
     }
     return render(request, 'products/task_list.html', context)
 
@@ -788,11 +795,13 @@ def task_create(request):
         return redirect('products:dashboard')
     
     experts = User.objects.filter(groups__name='کارشناس قیمت')
+    customers = Customer.objects.all()
     
     if request.method == 'POST':
         title = request.POST.get('title')
         description = request.POST.get('description')
         assigned_to_id = request.POST.get('assigned_to')
+        customer_id = request.POST.get('customer')
         deadline = request.POST.get('deadline')
         file = request.FILES.get('file')
         
@@ -801,22 +810,29 @@ def task_create(request):
         else:
             assigned_to = get_object_or_404(User, id=assigned_to_id)
             
+            # ===== مشتری =====
+            customer = None
+            if customer_id:
+                customer = get_object_or_404(Customer, id=customer_id)
+            
             task = Task.objects.create(
                 title=title,
                 description=description,
                 assigned_to=assigned_to,
                 assigned_by=request.user,
+                customer=customer,
                 deadline=deadline,
                 file=file
             )
             
-            # ===== ایجاد اعلان برای کارشناس =====
+            # ایجاد اعلان برای کارشناس
             create_notification(
                 user=assigned_to,
                 sender=request.user,
                 notification_type='task_new',
                 title=f'وظیفه جدید: {title}',
-                message=f'مدیر {request.user.get_full_name()} یک وظیفه جدید برای شما ایجاد کرد. مهلت انجام: {deadline}',
+                message=f'مدیر {request.user.get_full_name()} یک وظیفه جدید برای شما ایجاد کرد.' + 
+                        (f' (مشتری: {customer.name})' if customer else ''),
                 link=f'/tasks/{task.id}/'
             )
             
@@ -826,15 +842,17 @@ def task_create(request):
                 model_name='Task',
                 object_name=task.title,
                 object_id=task.id,
-                details=f'وظیفه "{task.title}" برای {assigned_to.username} ایجاد شد',
+                details=f'وظیفه "{task.title}" برای {assigned_to.username} ایجاد شد' + 
+                        (f' (مشتری: {customer.name})' if customer else ''),
                 request=request
             )
             
-            messages.success(request, f'وظیفه "{title}" با موفقیت ایجاد شد و به {assigned_to.username} اعلان ارسال شد!')
+            messages.success(request, f'وظیفه "{title}" با موفقیت ایجاد شد!')
             return redirect('products:task_list')
     
     context = {
         'experts': experts,
+        'customers': customers,
     }
     return render(request, 'products/task_form.html', context)
 
@@ -842,11 +860,26 @@ def task_create(request):
 def task_detail(request, task_id):
     task = get_object_or_404(Task, id=task_id)
     user = request.user
-    
+    if request.GET.get('mark_read') == 'true':
+        Notification.objects.filter(
+            user=user,
+            link__contains=f'/tasks/{task.id}/',
+            is_read=False
+        ).update(is_read=True)
     if not (user.is_superuser or user_in_group(user, 'مدیر') or task.assigned_to == user):
         messages.error(request, 'شما دسترسی به این وظیفه را ندارید!')
         return redirect('products:task_list')
-    
+
+    if task.assigned_to == user or user.is_superuser or user_in_group(user, 'مدیر'):
+        if not task.is_viewed:
+            task.is_viewed = True
+            task.save()
+    Notification.objects.filter(
+        user=user,
+        link__contains=f'/tasks/{task.id}/',
+        is_read=False
+    ).update(is_read=True)
+
     feedbacks = task.feedbacks.all().select_related('user')
     
     if request.method == 'POST':
@@ -905,6 +938,300 @@ def task_update_status(request, task_id):
             messages.success(request, f'وضعیت وظیفه "{task.title}" تغییر کرد!')
     
     return redirect('products:task_detail', task_id=task.id)
+
+
+@login_required(login_url='/accounts/login/')
+def task_reminder(request, task_id):
+    """ارسال یادآوری/پیگیری مجدد برای Task (فقط مدیر)"""
+    if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
+        messages.error(request, 'شما دسترسی کافی برای این کار ندارید!')
+        return redirect('products:task_list')
+    
+    task = get_object_or_404(Task, id=task_id)
+    
+    if request.method == 'POST':
+        message = request.POST.get('message', '').strip()
+        file = request.FILES.get('file')
+
+        
+        if not message:
+            messages.error(request, 'لطفاً پیام یادآوری را وارد کنید!')
+            return redirect('products:task_detail', task_id=task.id)
+        
+        # ایجاد یادآوری
+        reminder = TaskReminder.objects.create(
+            task=task,
+            sent_by=request.user,
+            message=message,
+            file=file
+
+        )
+        
+        # ===== ایجاد اعلان برای کارشناس =====
+        create_notification(
+            user=task.assigned_to,
+            sender=request.user,
+            notification_type='task_reminder',
+            title=f'🔔 پیگیری مجدد: {task.title}',
+            message=f'مدیر {request.user.get_full_name()} درخواست پیگیری مجدد برای وظیفه "{task.title}" ارسال کرد: {message}',
+            link=f'/tasks/{task.id}/'
+        )
+        
+        # ثبت لاگ
+        log_activity(
+            user=request.user,
+            action='CREATE',
+            model_name='TaskReminder',
+            object_name=task.title,
+            object_id=task.id,
+            details=f'یادآوری برای وظیفه "{task.title}" به {task.assigned_to.username} ارسال شد',
+            request=request
+        )
+        
+        messages.success(request, f'یادآوری با موفقیت برای {task.assigned_to.username} ارسال شد!')
+        return redirect('products:task_detail', task_id=task.id)
+    
+    return redirect('products:task_detail', task_id=task.id)
+
+
+
+
+@login_required(login_url='/accounts/login/')
+def feedback_reply(request, feedback_id):
+    """پاسخ به فیدبک (فقط مدیر)"""
+    if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
+        messages.error(request, 'شما دسترسی کافی برای این کار ندارید!')
+        return redirect('products:dashboard')
+    
+    feedback = get_object_or_404(TaskFeedback, id=feedback_id)
+    task = feedback.task
+    
+    if request.method == 'POST':
+        description = request.POST.get('description', '').strip()
+        file = request.FILES.get('file')
+        
+        if not description:
+            messages.error(request, 'لطفاً متن پاسخ را وارد کنید!')
+            return redirect('products:task_detail', task_id=task.id)
+        
+        # ایجاد پاسخ
+        reply = FeedbackReply.objects.create(
+            feedback=feedback,
+            user=request.user,
+            description=description,
+            file=file
+        )
+        
+        # ===== ایجاد اعلان برای کارشناس =====
+        create_notification(
+            user=feedback.user,  # کارشناسی که فیدبک داده
+            sender=request.user,
+            notification_type='feedback_reply',
+            title=f'💬 پاسخ به فیدبک شما',
+            message=f'مدیر {request.user.get_full_name()} به فیدبک شما در Task "{task.title}" پاسخ داد.',
+            link=f'/tasks/{task.id}/'
+        )
+        
+        # ثبت لاگ
+        log_activity(
+            user=request.user,
+            action='CREATE',
+            model_name='FeedbackReply',
+            object_name=task.title,
+            object_id=task.id,
+            details=f'پاسخ به فیدبک در Task "{task.title}" ارسال شد',
+            request=request
+        )
+        
+        messages.success(request, 'پاسخ شما با موفقیت ارسال شد!')
+        return redirect('products:task_detail', task_id=task.id)
+    
+    return redirect('products:task_detail', task_id=task.id)
+
+
+
+@login_required(login_url='/accounts/login/')
+def task_chat(request, task_id):
+    """صفحه چت Task"""
+    task = get_object_or_404(Task, id=task_id)
+    user = request.user
+    
+    # بررسی دسترسی
+    if not (user.is_superuser or user_in_group(user, 'مدیر') or task.assigned_to == user):
+        messages.error(request, 'شما دسترسی به این وظیفه را ندارید!')
+        return redirect('products:task_list')
+    
+    # نشانه‌گذاری به عنوان دیده شده
+    if task.assigned_to == user and not task.is_viewed:
+        task.is_viewed = True
+        task.save()
+    
+    # دریافت پیام‌های چت
+    chat_messages = task.chat_messages.all()
+    
+    if request.method == 'POST':
+        text = request.POST.get('text', '').strip()
+        file = request.FILES.get('file')
+        message_type = request.POST.get('message_type', 'reply')
+        
+        if not text:
+            messages.error(request, 'لطفاً متن پیام را وارد کنید!')
+            return redirect('products:task_chat', task_id=task.id)
+        
+        # ایجاد پیام چت
+        chat_msg = ChatMessage.objects.create(
+            task=task,
+            user=user,
+            message_type=message_type,
+            text=text,
+            file=file
+        )
+        
+        # ===== ایجاد اعلان =====
+        if user.is_superuser or user_in_group(user, 'مدیر'):
+            recipient = task.assigned_to
+            notif_title = f'💬 پیام جدید در Task: {task.title}'
+            notif_type = 'task_reply'
+        else:
+            recipient = task.assigned_by
+            notif_title = f'💬 فیدبک جدید در Task: {task.title}'
+            notif_type = 'task_feedback'
+        
+        create_notification(
+            user=recipient,
+            sender=user,
+            notification_type=notif_type,
+            title=notif_title,
+            message=f'{user.get_full_name()}: {text[:50]}...',
+            link=f'/tasks/{task.id}/chat/'
+        )
+        
+        # ثبت لاگ
+        log_activity(
+            user=user,
+            action='CREATE',
+            model_name='ChatMessage',
+            object_name=task.title,
+            object_id=task.id,
+            details=f'پیام در Task "{task.title}" ارسال شد: {text[:30]}...',
+            request=request
+        )
+        
+        messages.success(request, 'پیام با موفقیت ارسال شد!')
+        return redirect('products:task_chat', task_id=task.id)
+    
+    context = {
+        'task': task,
+        'chat_messages': chat_messages,
+        'is_manager': user.is_superuser or user_in_group(user, 'مدیر'),
+        'is_expert': user == task.assigned_to,
+    }
+    return render(request, 'products/task_chat.html', context)
+
+
+
+# ============================================================
+# مدیریت مشتریان (فقط مدیر و سوپر یوزر)
+# ============================================================
+
+@login_required(login_url='/accounts/login/')
+def customer_list(request):
+    """لیست مشتریان"""
+    if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
+        messages.error(request, 'شما دسترسی کافی برای مشاهده این بخش را ندارید!')
+        return redirect('products:dashboard')
+    
+    customers = Customer.objects.all()
+    return render(request, 'products/customer_list.html', {'customers': customers})
+
+@login_required(login_url='/accounts/login/')
+def customer_create(request):
+    """ایجاد مشتری جدید"""
+    if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
+        messages.error(request, 'شما دسترسی کافی برای این کار را ندارید!')
+        return redirect('products:dashboard')
+    
+    if request.method == 'POST':
+        code = request.POST.get('code')
+        name = request.POST.get('name')
+        description = request.POST.get('description', '')
+        
+        if not name:
+            messages.error(request, 'نام مشتری الزامی است!')
+        else:
+            customer = Customer.objects.create(
+                code=code,
+                name=name,
+                description=description
+            )
+            log_activity(
+                user=request.user,
+                action='CREATE',
+                model_name='Customer',
+                object_name=customer.name,
+                object_id=customer.id,
+                details=f'مشتری جدید "{customer.name}" ایجاد شد',
+                request=request
+            )
+            messages.success(request, f'مشتری "{name}" با موفقیت ایجاد شد!')
+            return redirect('products:customer_list')
+    
+    return render(request, 'products/customer_form.html')
+
+@login_required(login_url='/accounts/login/')
+def customer_edit(request, customer_id):
+    """ویرایش مشتری"""
+    if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
+        messages.error(request, 'شما دسترسی کافی برای این کار را ندارید!')
+        return redirect('products:dashboard')
+    
+    customer = get_object_or_404(Customer, id=customer_id)
+    
+    if request.method == 'POST':
+        customer.code = request.POST.get('code')
+        customer.name = request.POST.get('name')
+        customer.description = request.POST.get('description', '')
+        customer.save()
+        
+        log_activity(
+            user=request.user,
+            action='EDIT',
+            model_name='Customer',
+            object_name=customer.name,
+            object_id=customer.id,
+            details=f'مشتری "{customer.name}" ویرایش شد',
+            request=request
+        )
+        messages.success(request, f'مشتری "{customer.name}" با موفقیت ویرایش شد!')
+        return redirect('products:customer_list')
+    
+    return render(request, 'products/customer_form.html', {'customer': customer})
+
+@login_required(login_url='/accounts/login/')
+def customer_delete(request, customer_id):
+    """حذف مشتری"""
+    if not (request.user.is_superuser or user_in_group(request.user, 'مدیر')):
+        messages.error(request, 'شما دسترسی کافی برای این کار را ندارید!')
+        return redirect('products:dashboard')
+    
+    customer = get_object_or_404(Customer, id=customer_id)
+    
+    if request.method == 'POST':
+        customer_name = customer.name
+        customer.delete()
+        log_activity(
+            user=request.user,
+            action='DELETE',
+            model_name='Customer',
+            object_name=customer_name,
+            object_id=customer_id,
+            details=f'مشتری "{customer_name}" حذف شد',
+            request=request
+        )
+        messages.success(request, f'مشتری "{customer_name}" با موفقیت حذف شد!')
+        return redirect('products:customer_list')
+    
+    return render(request, 'products/customer_confirm_delete.html', {'customer': customer})
 
 # ============================================================
 # اعلان‌ها (Toast Notifications)

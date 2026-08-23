@@ -41,8 +41,8 @@ SESSION_COOKIE_SECURE = False  # در تولید: True
 CSRF_COOKIE_SECURE = False  # در تولید: True
 
 # ===== هدرهای امنیتی =====
-SECURE_BROWSER_XSS_FILTER = True
-SECURE_CONTENT_TYPE_NOSNIFF = True
+#SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = False
 X_FRAME_OPTIONS = 'DENY'
 
 # ===== HSTS (فقط در تولید) =====
@@ -74,6 +74,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'products',
+    'channels',  # ← این خط را اضافه کن
+
 ]
 
 MIDDLEWARE = [
@@ -110,6 +112,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'Arman_project.wsgi.application'
+ASGI_APPLICATION = 'Arman_project.asgi.application'  # ← این خط را اضافه کن
 
 
 # ============================================================
@@ -271,6 +274,16 @@ LOGGING = {
     },
 }
 
+
+
+# تنظیمات WebSocket / Django Channels
+# ============================================================
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    },
+}
 
 # ============================================================
 # تنظیمات پیش‌فرض

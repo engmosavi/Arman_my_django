@@ -736,3 +736,281 @@ django.urls.exceptions.NoReverseMatch: Reverse for 'notifications_list' not foun
 ERROR 2026-08-21 13:38:11,400 log 1076 14052 "GET /dashboard/ HTTP/1.1" 500 156552
 WARNING 2026-08-21 15:17:23,951 log 5508 10316 Not Found: /favicon.ico
 WARNING 2026-08-21 15:17:23,952 log 5508 10316 "GET /favicon.ico HTTP/1.1" 404 10203
+WARNING 2026-08-21 17:20:41,707 log 26548 5124 Not Found: /favicon.ico
+WARNING 2026-08-21 17:20:41,709 log 26548 5124 "GET /favicon.ico HTTP/1.1" 404 10203
+WARNING 2026-08-21 17:26:16,587 log 19924 14272 Not Found: /ws/notifications/
+WARNING 2026-08-21 17:26:16,588 log 19924 14272 "GET /ws/notifications/ HTTP/1.1" 404 10221
+WARNING 2026-08-21 18:13:55,791 log 20616 17752 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:19:27,018 log 23188 18012 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:20:45,866 log 23188 18012 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:20:51,365 log 23188 18012 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:22:47,756 log 23760 24312 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:24:28,276 log 23644 20540 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:24:34,926 log 23644 20540 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:24:46,803 log 23644 20540 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:26:53,432 log 15044 15364 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:27:33,010 log 16928 2272 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:28:19,503 log 20492 3660 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:29:28,327 log 19540 4076 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:29:45,327 log 2148 26264 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-21 18:31:28,665 log 23896 11124 Not Found: /.well-known/appspecific/com.chrome.devtools.json
+WARNING 2026-08-23 07:13:46,266 log 524 19988 Not Found: /favicon.ico
+ERROR 2026-08-23 07:31:21,994 log 7580 14016 Internal Server Error: /customers/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 43, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 255, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 526, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\current_thread_executor.py", line 35, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 581, in thread_handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 508, in func
+    return context.run(run_child)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 506, in run_child
+    return child()
+           ^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 941, in customer_list
+    customers = Customer.objects.all()
+                ^^^^^^^^
+NameError: name 'Customer' is not defined
+ERROR 2026-08-23 07:33:14,129 log 17596 21104 Internal Server Error: /customers/create/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 43, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 255, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 526, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\current_thread_executor.py", line 35, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 581, in thread_handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 508, in func
+    return context.run(run_child)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 506, in run_child
+    return child()
+           ^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 976, in customer_create
+    return render(request, 'products/customer_form.html')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\shortcuts.py", line 27, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\loader.py", line 61, in render_to_string
+    template = get_template(template_name, using=using)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\loader.py", line 19, in get_template
+    raise TemplateDoesNotExist(template_name, chain=chain)
+django.template.exceptions.TemplateDoesNotExist: products/customer_form.html
+WARNING 2026-08-23 07:42:16,785 log 22648 4756 Not Found: /favicon.ico
+ERROR 2026-08-23 08:00:10,595 log 4128 1364 Internal Server Error: /tasks/12/reminder/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 43, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 255, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 526, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\current_thread_executor.py", line 35, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 581, in thread_handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 508, in func
+    return context.run(run_child)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 506, in run_child
+    return child()
+           ^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 960, in task_reminder
+    reminder = TaskReminder.objects.create(
+               ^^^^^^^^^^^^
+NameError: name 'TaskReminder' is not defined. Did you mean: 'task_reminder'?
+ERROR 2026-08-23 08:25:46,065 log 6504 22700 Internal Server Error: /tasks/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 43, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 255, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 526, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\current_thread_executor.py", line 35, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 581, in thread_handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 508, in func
+    return context.run(run_child)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 506, in run_child
+    return child()
+           ^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 789, in task_list
+    return render(request, 'products/task_list.html', context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\shortcuts.py", line 27, in render
+    content = loader.render_to_string(template_name, context, request, using=using)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\loader.py", line 62, in render_to_string
+    return template.render(context, request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\backends\django.py", line 107, in render
+    return self.template.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 174, in render
+    return self._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 166, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1107, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1068, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\loader_tags.py", line 160, in render
+    return compiled_parent._render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 166, in _render
+    return self.nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1107, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1068, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\loader_tags.py", line 66, in render
+    result = block.nodelist.render(context)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1107, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1068, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\defaulttags.py", line 333, in render
+    return nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1107, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1068, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\defaulttags.py", line 249, in render
+    nodelist.append(node.render_annotated(context))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1068, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\defaulttags.py", line 333, in render
+    return nodelist.render(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1107, in render
+    return SafeString("".join([node.render_annotated(context) for node in self]))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1068, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\defaulttags.py", line 249, in render
+    nodelist.append(node.render_annotated(context))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\base.py", line 1068, in render_annotated
+    return self.render(context)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\template\defaulttags.py", line 511, in render
+    url = reverse(view_name, args=args, kwargs=kwargs, current_app=current_app)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\urls\base.py", line 98, in reverse
+    resolved_url = resolver._reverse_with_prefix(view, prefix, *args, **kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\urls\resolvers.py", line 842, in _reverse_with_prefix
+    raise NoReverseMatch(msg)
+django.urls.exceptions.NoReverseMatch: Reverse for 'task_chat' with arguments '('',)' not found. 1 pattern(s) tried: ['tasks/(?P<task_id>[0-9]+)/chat/\\Z']
+ERROR 2026-08-23 08:35:05,958 log 9640 19416 Internal Server Error: /feedback/12/reply/
+Traceback (most recent call last):
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\exception.py", line 43, in inner
+    response = await get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 577, in thread_handler
+    raise exc_info[1]
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\core\handlers\base.py", line 255, in _get_response_async
+    response = await wrapped_callback(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 526, in __call__
+    ret = await asyncio.shield(exec_coro)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\current_thread_executor.py", line 35, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 581, in thread_handler
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 508, in func
+    return context.run(run_child)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\asgiref\sync.py", line 506, in run_child
+    return child()
+           ^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\contrib\auth\decorators.py", line 60, in _view_wrapper
+    return view_func(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\work\programing\data base Arman\Django\my_catalog_system\products\views.py", line 1018, in feedback_reply
+    reply = FeedbackReply.objects.create(
+            ^^^^^^^^^^^^^
+NameError: name 'FeedbackReply' is not defined. Did you mean: 'feedback_reply'?

@@ -53,6 +53,25 @@
                 </div>
             </div>
 
+                        <!-- در بخش انتخاب دسته‌بندی -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="customer" class="form-label">مشتری (اختیاری)</label>
+                    <select name="customer" id="customer" class="form-select">
+                        <option value="">انتخاب کنید...</option>
+                        {% for customer in customers %}
+                        <option value="{{ customer.id }}">
+                            {{ customer.name }} {% if customer.code %}({{ customer.code }}){% endif %}
+                        </option>
+                        {% empty %}
+                        <option value="" disabled>هیچ مشتری ثبت نشده است!</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">این Task برای کدام مشتری است؟</small>
+                </div>
+
+            </div>
+
             <div class="row">
                 <div class="col-md-12 mb-3">
                     <label for="file" class="form-label">فایل ضمیمه (اختیاری)</label>
