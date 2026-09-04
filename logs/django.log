@@ -2504,3 +2504,4 @@ Traceback (most recent call last):
   File "D:\work\programing\data base Arman\Django\my_catalog_system\venv\Lib\site-packages\django\db\models\base.py", line 1326, in delete
     raise ValueError(
 ValueError: Task object can't be deleted because its id attribute is set to None.
+WARNING 2026-08-23 23:30:10,837 log 3120 16768 Not Found: /tasks/2/
